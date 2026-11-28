@@ -60,7 +60,8 @@ this.staticBuffer=gl.createBuffer();this.dynamicBuffer=gl.createBuffer();this.ct
    const job=['archer'].includes(kind)?'archer':['specter','hexer','frost','pyro'].includes(kind)?'mage':'warrior';
    const options={enemy:true,job,kind,action,boss:e.boss,biome,species:e.gothicSpecies,t,scale,face,walking:!!e.motionMoving,lowDetail:V.mode==='low'};
    if(!e.boss&&(['swarm','stalker'].includes(kind)||/wolf|beast|spider/i.test(kind)))V.creature830(m,e,options);
-   else V.actor(m,e,{...options,gear:kind==='archer'?{mainHand:{subtype:'bow'}}:job==='mage'?{mainHand:{subtype:'staff'}}:e.boss?{mainHand:{subtype:'greatsword'}}:{mainHand:{subtype:'axe'}}});
+   else V.actor(m,e,{...options,gear:kind==='archer'?{mainHand:{subtype:'bow'}}:job==='mage'?{mainHand:{subtype:'staff'}}:e.boss?{mainHand:{subtype:V.bossStyle833(biome).weapon}}:{mainHand:{subtype:'axe'}}});
+   if(e.boss&&!g.reducedMotion)V.bossCue833(m,e,options);
    this.hp(e,90*scale);
    if(e.boss||e.guardian||e.elite||w.selectedEnemy===e.id)this.text(e,e.name||'몬스터',104*scale,'#e8b47e',e.boss?13:10);
    if(e.elite||e.guardian)m.ring(e.x,e.y,1,25*scale,2,'#b49765',3,0,V.TAU,18);

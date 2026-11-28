@@ -93,6 +93,7 @@
     const hands={1:[19,4,31],'-1':[-19,4,31]};
     const legs=options.walking?Math.sin((options.walkDistance??options.t*100)*.092)*11:0;
     let turn=0,lean=0;
+    if (options.boss && options.action) return {legs,...a,...V.bossPose833(options.biome,options.action)};
     if (!options.enemy && options.action?.kind==='basic' && meleeWeapons.includes(type)) {
       return {legs,active,type,...a,...meleePose(options.action,active,type,job)};
     }
@@ -257,6 +258,8 @@
     const metal=({iron:'#7b8587',steel:'#a4acaa',gold:'#b8a163',leather:'#916b4a',bone:'#b6aa8b',crystal:'#719ea6',obsidian:'#4c4955',arcane:'#71658a'})[gear.armor?.look?.material]||(enemy?theme[2]:j.metal);
     const skin=enemy?(o.kind==='specter'?'#87999d':'#8b8370'):'#b48770';
     const bodyMat=gear.armor?.look?.material==='leather'?9:gear.armor?2:4;
+    const skinFor=slot=>V.equipmentSkin833(gear[slot]);
+    const armorArt=skinFor('armor'),helmArt=skinFor('helmet'),bootArt=skinFor('boots'),gloveArt=skinFor('gloves');
     const width=j.width*(boss?1.27:o.kind==='brute'?1.33:1);
     const angled=point=>transformBody(p,point);
     m.local(e.x,e.y,Math.abs(p.legs)*.13,face,scale,()=>{
@@ -268,10 +271,19 @@
         const hip=[side*7*width,brace?p.lean*.42:0,33],knee=[spread,stride*.53+stance*.63+3+brace*3,18],
           foot=[spread,stride+stance,4+Math.max(0,stride)*.3];
         m.rod(hip,knee,5.8*width,4.5*width,cloth,4,sides);
-        m.rod(knee,foot,4.3*width,3.1*width,gear.boots?metal:V.tint(cloth,.65),gear.boots?2:4,sides);
-        m.box(foot[0],foot[1]+4,foot[2]-3,8*width,14,5,gear.boots?metal:'#4d4236',2);
+        m.rod(knee,foot,4.3*width,3.1*width,gear.boots?(bootArt?.metal||metal):V.tint(cloth,.65),gear.boots?2:4,sides);
+        m.box(foot[0],foot[1]+4,foot[2]-3,8*width,14,5,gear.boots?(bootArt?.metal||metal):'#4d4236',2);
+        if(bootArt)m.box(foot[0],foot[1]+5,foot[2]+2,8*width,3,2,bootArt.edge,2);
       }
-      m.ellipsoid(...angled([0,0,46]),13*width,8.3,15,gear.armor?metal:cloth,bodyMat,sides,high?6:4);
+      m.ellipsoid(...angled([0,0,46]),13*width,8.3,15,gear.armor?(armorArt?.metal||metal):cloth,bodyMat,sides,high?6:4);
+      if(armorArt){
+        const paired=armorArt.kind==='set';
+        for(const sign of [-1,1]){
+          const a=angled([sign*10*width,1,52]),b=angled([sign*(paired?20:17)*width,1,55]);
+          m.rod(a,b,4.5,2,armorArt.edge,2,5);
+        }
+        m.ellipsoid(...angled([0,8.4,50]),paired?3.1:2.5,1.6,4,armorArt.light,3,5,3);
+      }
       m.rod(angled([-11*width,1,33]),angled([11*width,1,33]),2.2,2.2,'#504332',9,sides);
       if(high){
         m.rod(angled([-9*width,6,49]),angled([8*width,7,37]),1.8,1.15,V.tint(trim,.83),9,4);
@@ -302,9 +314,16 @@
       m.ellipsoid(...add(head,[0,5,-2]),3.8,2.8,4.1,V.tint(skin,.81),0,sides,4);
       if(high)for(const side of [-1,1])m.box(head[0]+side*2.8,head[1]+6.05,head[2]+.7,2.1,1,.75,enemy?'#b37653':'#c8b199',0);
       if(gear.helmet||boss||job==='warrior'&&role?.acc!=='apron'){
-        const helm=gear.helmet?metal:o.kind==='knight'?'#596365':'#666360';
+        const helm=gear.helmet?(helmArt?.metal||metal):o.kind==='knight'?'#596365':'#666360';
         m.ellipsoid(...add(head,[0,-1,4]),9.2,8,7,helm,2,sides,high?6:4);
-        m.box(head[0],head[1]+4,head[2]+1,16,4,4,trim,2);
+        m.box(head[0],head[1]+4,head[2]+1,16,4,4,helmArt?.edge||trim,2);
+        if(helmArt){
+          const twin=helmArt.kind==='set', count=twin?2:1;
+          for(let i=0;i<count;i++){
+            const x=twin?6*(i===0?-1:1):0;
+            m.rod(add(head,[x,-1,8]),add(head,[x*1.5,-3,twin?16:19]),3.6,.5,helmArt.edge,2,5);
+          }
+        }
         if(boss)bossCrown(m,head,o.biome,trim,sides);
         else if(o.kind==='knight')for(const side of [-1,1])m.rod(add(head,[side*7,-1,5]),add(head,[side*13,-2,14]),2.5,0,trim,2,sides);
       }else if(job!=='archer'){
@@ -317,24 +336,31 @@
         arms[side]=end;
         m.ellipsoid(...shoulder,6*width,5.1,5.3,gear.armor?metal:cloth,bodyMat,sides,4);
         m.rod(shoulder,joint,4.5,3.5,cloth,4,sides);
-        m.rod(joint,end,3.7,2.8,gear.gloves?metal:V.tint(cloth,.85),gear.gloves?2:4,sides);
-        m.ellipsoid(...end,3.5,3.3,3.1,gear.gloves?metal:skin,gear.gloves?2:0,sides,3);
+        m.rod(joint,end,3.7,2.8,gear.gloves?(gloveArt?.metal||metal):V.tint(cloth,.85),gear.gloves?2:4,sides);
+        m.ellipsoid(...end,3.5,3.3,3.1,gear.gloves?(gloveArt?.metal||metal):skin,gear.gloves?2:0,sides,3);
+        if(gloveArt)m.ellipsoid(...add(end,[0,0,3]),3.4,2.5,1.6,gloveArt.edge,2,5,3);
       }
       const main=gear.mainHand?.subtype||(enemy?(boss?'greatsword':o.kind==='archer'?'bow':job==='mage'?'staff':'axe'):null);
       if(main){
         const lead=['bow','crossbow'].includes(main)?-1:1;
-        weapon(m,arms[lead],main,metal,trim,p,lead,arms[-lead],sides);
+        const art=skinFor('mainHand');
+        weapon(m,arms[lead],main,art?.edge||metal,art?.light||trim,p,lead,arms[-lead],sides);
+        if(art)m.ellipsoid(...add(arms[lead],[0,3,2]),2.3,2.1,2.3,art.light,3,5,3);
       }
       if(gear.offHand&&!['bow','crossbow','staff','greatsword'].includes(main)){
-        weapon(m,arms[-1],gear.offHand.slot==='shield'?'shield':gear.offHand.subtype,metal,trim,p,-1,arms[1],sides);
+        const art=skinFor('offHand');
+        weapon(m,arms[-1],gear.offHand.slot==='shield'?'shield':gear.offHand.subtype,art?.edge||metal,art?.light||trim,p,-1,arms[1],sides);
       }
       if(gear.necklace){
         m.rod(angled([-5,6,59]),angled([0,8,54]),.6,.6,trim,2,4);
         m.rod(angled([0,8,54]),angled([5,6,59]),.6,.6,trim,2,4);
-        m.ellipsoid(...angled([0,8,53]),1.9,1.2,2.1,trim,2,5,3);
+        const art=skinFor('necklace');
+        m.ellipsoid(...angled([0,8,53]),art?3:1.9,1.2,art?3.7:2.1,art?.light||trim,art?3:2,5,3);
       }
-      for(const [side,item] of [[1,gear.ring1],[-1,gear.ring2]])if(item)
-        m.ellipsoid(...add(arms[side],[0,1,3]),1.6,1.3,.65,trim,2,5,3);
+      for(const [side,item] of [[1,gear.ring1],[-1,gear.ring2]])if(item){
+        const art=V.equipmentSkin833(item);
+        m.ellipsoid(...add(arms[side],[0,1,3]),art?2.3:1.6,1.3,art?1.4:.65,art?.light||trim,art?3:2,5,3);
+      }
     });
   }
 
