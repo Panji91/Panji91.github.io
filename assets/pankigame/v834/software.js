@@ -35,7 +35,8 @@ V.Software=class{constructor(canvas){this.canvas=canvas;this.ctx=canvas.getConte
    c.fillStyle=shade;c.fillRect(-radius,-radius,radius*2,radius*2);
    c.restore();
  }
- for(const q of this.dynamic){if(!visible(q))continue;if(q.flat||q.mat===7){draw(q);continue}if(q.area<0&&q.mat!==3&&q.mat!==4)continue;triangles.push(q)}triangles.sort((a,b)=>a.depth-b.depth);for(const q of triangles)draw(q);
+ for(const q of this.dynamic){if(!visible(q))continue;if(q.flat||q.mat===7){draw(q);continue}if(q.area<0&&q.mat!==3&&q.mat!==4)continue;triangles.push(q)}triangles.sort((a,b)=>a.depth-b.depth);
+ for(const q of triangles)draw(q);
  // Soft light halos and screen-space edge shading (does not modify collision).
  for(const l of lamps){let x=ox+l.x*zoom,y=oy+(l.y-l.z*.82)*zoom,rr=110*zoom,g=c.createRadialGradient(x,y,0,x,y,rr);g.addColorStop(0,'rgba(255,153,57,.19)');g.addColorStop(.4,'rgba(255,146,61,.07)');g.addColorStop(1,'rgba(255,137,41,0)');c.fillStyle=g;c.fillRect(x-rr,y-rr,rr*2,rr*2)}let grad=c.createRadialGradient(w*.5,h*.48,Math.min(w,h)*.16,w*.5,h*.48,Math.max(w,h)*.65);grad.addColorStop(0,'rgba(5,9,11,0)');grad.addColorStop(1,'rgba(5,9,11,.43)');c.fillStyle=grad;c.fillRect(0,0,w,h);this.triangles=triangles.length;
  }

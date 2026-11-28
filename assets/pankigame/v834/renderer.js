@@ -60,7 +60,13 @@ this.staticBuffer=gl.createBuffer();this.dynamicBuffer=gl.createBuffer();this.ct
  hp(e,z){if(e.hp>=e.maxHp||!e.maxHp)return;let c=this.ctx,[x,y]=this.pos(e.x,e.y,z);c.fillStyle='#171318';c.fillRect(x-19,y,38,4);c.fillStyle=e.boss?'#ce8b42':'#a94136';c.fillRect(x-18,y+1,36*V.clamp(e.hp/e.maxHp,0,1),2)}
  draw(g,dt){let r=this.r,w=g.world,p=w.player,t=g.time,gl=this.gl;if(!w||!p)return;this.show();r.zoom=(r.width<650?.74:r.height<500?.77:.91)*(typeof RPGExpansion!=='undefined'?RPGExpansion.state(g.s).settings.zoom||1:1);let target=g.cinematic?.focus||p,k=Math.min(1,dt*7);r.camera.x+=(target.x-r.camera.x)*k;r.camera.y+=(target.y-r.camera.y)*k;const clampCam=(v,size,span)=>size>span?span/2:V.clamp(v,size/2,span-size/2);r.camera.x=clampCam(r.camera.x,r.width/r.zoom,w.w);r.camera.y=clampCam(r.camera.y,r.height/r.zoom,w.h);if(g.shake>0&&!g.reducedMotion){r.camera.x+=Math.sin(t*91)*g.shake*3;r.camera.y+=Math.cos(t*79)*g.shake*2;}let now=performance.now();if(this.last&&now-this.last<500)this.avg=this.avg*.95+(now-this.last)*.05;this.last=now;if(++this.frames%60===0&&V.mode==='auto'){if(this.avg>25)this.scale=Math.max(.55,this.scale-.08);else if(this.avg<18)this.scale=Math.min(r.width<900?1:1.35,this.scale+.05)}this.size();if(this.world!==w){let b=V.buildWorld(g);this.world=w;this.theme=b.p;this.lights=b.lights;this.staticCount=this.software?this.software.upload(b.mesh,true):this.upload(this.staticBuffer,b.mesh,gl.STATIC_DRAW);this.meshVertices=this.staticCount}let m=new V.Mesh(),theme=this.theme;const visible=e=>this.near(e);let c=this.ctx;c.setTransform(this.labelScale,0,0,this.labelScale,0,0);c.clearRect(0,0,r.width,r.height);
  for(const d of w.deco||[])if(d.type==='torch'&&visible(d))V.torch(m,d.x,d.y,0,t,theme);
- for(const n of w.npcs||[]){if(!visible(n))continue;V.actor(m,n,{npc:true,job:n.type==='blacksmith'?'warrior':'mage',color:({shop:'#596b4d',healer:'#8a7160',gambler:'#773e47',blacksmith:'#8b5c35'})[n.type]||'#5d626a',t,scale:1,face:0});this.text(n,n.name||n.label||n.type,99,'#e2cfa1')}
+ const heroSprite=V.preparePaintedPlayer834?.(this,g,p,t), sprites=heroSprite?[heroSprite]:[];
+ const addPainted=sprite=>{
+   if(!sprite||this.heroPainter834===false)return false;
+   sprites.push(sprite);
+   return true;
+ };
+ for(const n of w.npcs||[]){if(!visible(n))continue;if(!addPainted(V.paintedNpc834(n)))V.actor(m,n,{npc:true,job:n.type==='blacksmith'?'warrior':'mage',color:({shop:'#596b4d',healer:'#8a7160',gambler:'#773e47',blacksmith:'#8b5c35'})[n.type]||'#5d626a',t,scale:1,face:0});this.text(n,n.name||n.label||n.type,99,'#e2cfa1')}
  const visibleEnemies=(w.enemies||[]).filter(e=>e.hp>0&&visible(e));
  const biome=['forest','desert','snow','coast','inferno'][g.s.act]||'forest';
  const detailCount=V.mode==='low'?8:r.width<900?12:25;
@@ -70,26 +76,34 @@ this.staticBuffer=gl.createBuffer();this.dynamicBuffer=gl.createBuffer();this.ct
    const attack=e.motionAttack,angle=attack?.angle??Math.atan2(p.y-e.y,p.x-e.x);
    const action=attack?{age:attack.age,duration:attack.duration,releaseRatio:attack.release/attack.duration,fired:attack.fired}:null;
    const face=angle-Math.PI/2,lowDetail=!nearby.has(e);
-   if(lowDetail&&!e.boss){m.frustum(e.x,e.y,0,12*scale,7*scale,43*scale,e.tint||'#746250',4,5);this.hp(e,49*scale);continue;}
+   const portrait=addPainted(V.paintedMonster834(g,e,t));
+   if(!portrait&&lowDetail&&!e.boss){m.frustum(e.x,e.y,0,12*scale,7*scale,43*scale,e.tint||'#746250',4,5);this.hp(e,49*scale);continue;}
    const job=['archer'].includes(kind)?'archer':['specter','hexer','frost','pyro'].includes(kind)?'mage':'warrior';
    const options={enemy:true,job,kind,action,boss:e.boss,biome,species:e.gothicSpecies,t,scale,face,walking:!!e.motionMoving,lowDetail:V.mode==='low'};
-   if(!e.boss&&(['swarm','stalker'].includes(kind)||/wolf|beast|spider/i.test(kind)))V.creature830(m,e,options);
-   else V.actor(m,e,{...options,gear:kind==='archer'?{mainHand:{subtype:'bow'}}:job==='mage'?{mainHand:{subtype:'staff'}}:e.boss?{mainHand:{subtype:V.bossStyle833(biome).weapon}}:{mainHand:{subtype:'axe'}}});
+   if(!portrait&&!e.boss&&(['swarm','stalker'].includes(kind)||/wolf|beast|spider/i.test(kind)))V.creature830(m,e,options);
+   else if(!portrait)V.actor(m,e,{...options,gear:kind==='archer'?{mainHand:{subtype:'bow'}}:job==='mage'?{mainHand:{subtype:'staff'}}:e.boss?{mainHand:{subtype:V.bossStyle833(biome).weapon}}:{mainHand:{subtype:'axe'}}});
    if(e.boss&&!g.reducedMotion)V.bossCue833(m,e,options);
    this.hp(e,90*scale);
    if(e.boss||e.guardian||e.elite||w.selectedEnemy===e.id)this.text(e,e.name||'몬스터',104*scale,'#e8b47e',e.boss?13:10);
    if(e.elite||e.guardian)m.ring(e.x,e.y,1,25*scale,2,'#b49765',3,0,V.TAU,18);
  }
  for(const a of w.allies||[])if(visible(a)){V.actor(m,a,{job:g.s.classId,gear:g.s.gear,t,scale:.9,walking:true,face:0,defaultWeapon:true})}
- if(w.pet&&visible(w.pet))V.beast(m,w.pet,t,'#9e967c',.63);
+ if(w.pet&&visible(w.pet)&&!addPainted(V.paintedPet834(g,w.pet,t)))V.beast(m,w.pet,t,'#9e967c',.63);
  const action=p.weaponAction,dir=action?.aim||{x:p.faceX??1,y:p.faceY??0};
- const hero=new V.heroMesh834();
  const shadow=this.software?null:new V.Mesh();
  if(shadow)V.heroShadow834(shadow,p,V.heroScale834);
- V.actor(hero,p,{hero:true,job:g.s.classId,gear:g.s.gear,t,scale:V.heroScale834,face:Math.atan2(dir.y,dir.x)-Math.PI/2,
-   walking:p.moving,walkDistance:p.walkDistance,action,biome,lowDetail:V.mode==='low'});
- for(let i=0;i<hero.data.length;i++)m.data.push(hero.data[i]+(i%10===9?16:0));
- for(const d of w.drops||[]){if(!visible(d))continue;let rarity=d.item?.rarity||0,col=d.item?RPG_DATA.rarityColors[rarity]:'#e7cf82',z=8+Math.sin(t*3+d.x)*2;V.loot833(m,d,z,t,col);if(rarity>=2){m.frustum(d.x,d.y,8,2,1,60+rarity*16,col,3,5);m.ring(d.x,d.y,1,13,2,col,3,0,V.TAU,20)}this.text(d,d.item?.name||'보급 물약',-19,col,10)}
+ if(!heroSprite){
+   const hero=new V.heroMesh834();
+   V.actor(hero,p,{hero:true,job:g.s.classId,gear:g.s.gear,t,scale:V.heroScale834,face:Math.atan2(dir.y,dir.x)-Math.PI/2,
+     walking:p.moving,walkDistance:p.walkDistance,action,biome,lowDetail:V.mode==='low'});
+   for(let i=0;i<hero.data.length;i++)m.data.push(hero.data[i]+(i%10===9?16:0));
+ }
+ for(const d of w.drops||[]){if(!visible(d))continue;let rarity=d.item?.rarity||0,col=d.item?RPG_DATA.rarityColors[rarity]:'#e7cf82',z=8+Math.sin(t*3+d.x)*2;if(!addPainted(V.paintedDrop834(d,t)))V.loot833(m,d,z,t,col);if(rarity>=2){m.frustum(d.x,d.y,8,2,1,60+rarity*16,col,3,5);m.ring(d.x,d.y,1,13,2,col,3,0,V.TAU,20)}this.text(d,d.item?.name||'보급 물약',-19,col,10)}
+ for(const d of w.runeDrops||[]){
+   if(!visible(d))continue;
+   addPainted(V.paintedDrop834(d,t));
+   this.text(d,RPGExpansion.runes[d.rune]?.name||'룬',-18,'#d4c4a1',10);
+ }
  for(const po of w.portals||[]){if(!visible(po)||(po.hidden&&Math.hypot(po.x-p.x,po.y-p.y)>210))continue;let color=po.kind==='endgame'?'#9bd9d7':po.hidden?'#c6a1f0':'#e7b765';m.ring(po.x,po.y,2,29+Math.sin(t*3)*2,3,color,3,0,V.TAU,32);for(let i=0;i<12;i++){let a=i*V.TAU/12+t*.5;m.frustum(po.x+Math.cos(a)*24,po.y+Math.sin(a)*24,4+(i*13+t*18)%47,1.7,0,7,color,3,4)}this.text(po,po.label||po.name||'이동',100,color,12)}
  for(const z of w.zones||[])if(visible(z))m.ring(z.x,z.y,2,z.radius||40,4,z.color||'#ae8355',3,0,V.TAU,42);
  for(const b of w.projectiles||[])if(visible(b)){
@@ -104,12 +118,15 @@ this.staticBuffer=gl.createBuffer();this.dynamicBuffer=gl.createBuffer();this.ct
  }
  for(const f of w.fx||[])if(visible(f)){if(f.kind==='text')this.text(f,f.text,40+(1-f.life/f.maxLife)*50,f.color||'#ffe3ad',f.big?22:14);else V.fx(m,f,t)}if(w.target)m.ring(w.target.x,w.target.y,2,13,2,'#f1d58f',3,0,V.TAU,20);
  V.drawPaintedEffects833?.(this,w,g);
- if(this.software){let count=this.software.upload(m,false);this.software.draw(this,g,dt);this.dynamicVertices=count;r.drawMinimap(g);V.stats={fps:Math.round(1000/this.avg),staticVertices:this.staticCount,dynamicVertices:count,mode:V.mode,renderer:'Software 3D',width:this.canvas.width,height:this.canvas.height,visibleTriangles:this.software.triangles};return;}let selected=this.lights.slice().sort((a,b)=>Math.hypot(a.x-p.x,a.y-p.y)-Math.hypot(b.x-p.x,b.y-p.y)).slice(0,4);for(const e of selected)if(this.near(e)&&!(w.deco||[]).some(d=>d.type==='torch'&&d.x===e.x&&d.y===e.y)){m.frustum(e.x,e.y,e.z,5,0,10+Math.sin(t*6+e.x)*3,'#ffad4d',3,6)}while(selected.length<4)selected.push({x:-99999,y:-99999,z:0});let col=V.color(theme.sky);gl.clearColor(...col,1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);gl.useProgram(this.program);let u=this.uniform;gl.uniform2f(u.uCamera,r.camera.x,r.camera.y);gl.uniform2f(u.uScreen,r.width,r.height);gl.uniform1f(u.uZoom,r.zoom);gl.uniform1f(u.uDepth,Math.max(5000,w.w+w.h));gl.uniform3fv(u.uFog,col);gl.uniform3fv(u['uLamp[0]'],selected.flatMap(e=>[e.x,e.y,e.z]));gl.uniform1f(u.uTime,t);gl.uniform1f(u.uAmbient,theme.dungeon?.47:.62);gl.uniform1f(u.uBiome,g.s.act);gl.uniform1f(u.uDetail,V.mode==='low'?0.:1.);gl.uniform1f(u.uTerrain,theme.terrain??0);this.updatePaving();gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,this.paving);gl.uniform1i(u.uPaving,0);gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,this.actorSurfaceReady?this.actorSurface:this.paving);gl.uniform1i(u.uActorSurface,1);gl.uniform1f(u.uActorSurfaceReady,this.actorSurfaceReady&&V.mode!=='low'?1:0);gl.activeTexture(gl.TEXTURE0);
+ sprites.sort((a,b)=>a.y-b.y);
+ if(this.software){let count=this.software.upload(m,false);this.software.draw(this,g,dt,sprites);this.dynamicVertices=count;r.drawMinimap(g);V.stats={fps:Math.round(1000/this.avg),staticVertices:this.staticCount,dynamicVertices:count,mode:V.mode,renderer:'Software 3D',width:this.canvas.width,height:this.canvas.height,visibleTriangles:this.software.triangles};return;}let selected=this.lights.slice().sort((a,b)=>Math.hypot(a.x-p.x,a.y-p.y)-Math.hypot(b.x-p.x,b.y-p.y)).slice(0,4);for(const e of selected)if(this.near(e)&&!(w.deco||[]).some(d=>d.type==='torch'&&d.x===e.x&&d.y===e.y)){m.frustum(e.x,e.y,e.z,5,0,10+Math.sin(t*6+e.x)*3,'#ffad4d',3,6)}while(selected.length<4)selected.push({x:-99999,y:-99999,z:0});let col=V.color(theme.sky);gl.clearColor(...col,1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);gl.useProgram(this.program);let u=this.uniform;gl.uniform2f(u.uCamera,r.camera.x,r.camera.y);gl.uniform2f(u.uScreen,r.width,r.height);gl.uniform1f(u.uZoom,r.zoom);gl.uniform1f(u.uDepth,Math.max(5000,w.w+w.h));gl.uniform3fv(u.uFog,col);gl.uniform3fv(u['uLamp[0]'],selected.flatMap(e=>[e.x,e.y,e.z]));gl.uniform1f(u.uTime,t);gl.uniform1f(u.uAmbient,theme.dungeon?.47:.62);gl.uniform1f(u.uBiome,g.s.act);gl.uniform1f(u.uDetail,V.mode==='low'?0.:1.);gl.uniform1f(u.uTerrain,theme.terrain??0);this.updatePaving();gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,this.paving);gl.uniform1i(u.uPaving,0);gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,this.actorSurfaceReady?this.actorSurface:this.paving);gl.uniform1i(u.uActorSurface,1);gl.uniform1f(u.uActorSurfaceReady,this.actorSurfaceReady&&V.mode!=='low'?1:0);gl.activeTexture(gl.TEXTURE0);
 gl.uniform1f(u.uPavingReady,this.pavingReady?1:0);this.drawBuffer(this.staticBuffer,this.staticCount);
  gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);gl.depthMask(false);
  this.drawBuffer(this.dynamicBuffer,this.upload(this.dynamicBuffer,shadow,gl.DYNAMIC_DRAW));
  gl.depthMask(true);gl.disable(gl.BLEND);
- let count=this.upload(this.dynamicBuffer,m,gl.DYNAMIC_DRAW);this.drawBuffer(this.dynamicBuffer,count);this.dynamicVertices=count;r.drawMinimap(g);V.stats={fps:Math.round(1000/this.avg),staticVertices:this.staticCount,dynamicVertices:count,mode:V.mode,renderer:'WebGL',width:this.canvas.width,height:this.canvas.height};}
+ let count=this.upload(this.dynamicBuffer,m,gl.DYNAMIC_DRAW);this.drawBuffer(this.dynamicBuffer,count);
+ if(sprites.length)V.drawPaintedSprites834(this,g,sprites);
+ this.dynamicVertices=count;r.drawMinimap(g);V.stats={fps:Math.round(1000/this.avg),staticVertices:this.staticCount,dynamicVertices:count,mode:V.mode,renderer:'WebGL',width:this.canvas.width,height:this.canvas.height};}
 }
 V.mode='auto';try{V.mode=localStorage.getItem('panki800-quality')||'auto'}catch{}if(!['auto','high','balanced','low','classic'].includes(V.mode))V.mode='auto';V.setMode=x=>{V.mode=x;try{localStorage.setItem('panki800-quality',x)}catch{}};const original=RPGRenderer.prototype.draw;RPGRenderer.prototype.draw=function(g,dt){if(g.panel==='title'||V.presentation831==='painted'||V.mode==='classic'||V.failed){this.scene800?.hide();return original.call(this,g,dt)}try{this.scene800??=new Scene(this);this.scene800.draw(g,dt)}catch(e){console.warn('v8 graphics fallback',e);V.failed=true;this.scene800?.hide();return original.call(this,g,dt)}};
 })();
