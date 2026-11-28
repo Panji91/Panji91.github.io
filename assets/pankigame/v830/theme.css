@@ -1,0 +1,42 @@
+/* Keep the combat controls' hit areas and mobile ring positions. */
+.panki-v830{
+  --v830-brass:#aa956b;
+  --v830-ink:#141719;
+  --v830-border:#60563d;
+  --v830-paper:#e9dbc0;
+}
+#panki3d,#panki3dLabels,#world{z-index:0}
+#world{position:relative}
+.panki-v830 #topbar,.panki-v830 #bottomline,.panki-v830 #minimapButton,.panki-v830 #dialog,.panki-v830 #inspectorCard{
+  color:var(--v830-paper);
+  border-color:var(--v830-border);
+  background:linear-gradient(155deg,rgba(42,41,35,.96),rgba(17,22,25,.96));
+  box-shadow:0 6px 24px #07090b73,inset 0 1px #b7a37d29;
+}
+.panki-v830 #dialog>header,.panki-v830 #inspectorCard>header{
+  border-bottom:1px solid #81704d;
+  background:#24231e;
+}
+.panki-v830 #dialog h1,.panki-v830 .title-copy h1{
+  font-family:Georgia,"Nanum Myeongjo",serif;color:#eeddbc;
+}
+.panki-v830 .class-card,.panki-v830 .quest-card,.panki-v830 .shop-item,.v830-quality{
+  color:#e2d5bd;border:1px solid #695a40;
+  background:linear-gradient(150deg,#2b2a23d9,#1a1c20e8);
+}
+.panki-v830 .bag-slot,.panki-v830 .gear-slot,.panki-v830 .skill-button{
+  border-color:#786745;background-color:#1c2022;
+}
+.panki-v830 .class-portrait-art{object-fit:contain}
+.panki-v830 #skillBar .skill-icon{display:block;min-height:22px}
+.panki-v830 #main .portrait-art{object-fit:contain}
+.panki-v830 button:focus-visible{outline:2px solid #e9c785;outline-offset:3px}
+.v830-quality{padding:12px;margin-top:12px;border-radius:8px}
+.v830-quality h2{font-size:15px;margin:0 0 8px}
+.v830-quality p{font-size:12px;margin:9px 0 0;color:#cabda5}
+.v830-quality-choices{display:flex;flex-wrap:wrap;gap:7px}
+.v830-quality-choices button[aria-pressed="true"]{background:#6a5030;border-color:#d4b981;color:#fff1d2}
+@media(pointer:coarse){
+  .panki-v830 #dialogBody{overscroll-behavior:contain;scrollbar-width:thin}
+  .v830-quality-choices button{min-height:42px}
+}
