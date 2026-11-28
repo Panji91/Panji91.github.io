@@ -1,0 +1,20 @@
+---
+---
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>잿빛의 서약</title>
+  <link rel="canonical" href="{{ '/game/' | absolute_url }}">
+  <meta name="robots" content="noindex">
+  <noscript><meta http-equiv="refresh" content="0; url={{ '/game/' | relative_url }}"></noscript>
+</head>
+<body>
+  <p><a id="game" href="{{ '/game/' | relative_url }}">잿빛의 서약 플레이</a></p>
+  <script>
+    const gameLink = document.getElementById('game');
+    window.location.replace(gameLink.href + window.location.search + window.location.hash);
+  </script>
+</body>
+</html>
