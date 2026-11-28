@@ -3,10 +3,20 @@
   const V=Panki800;
   const legacyRoot='/assets/pankigame/v834/';
   const artRoot='/assets/pankigame/v835/';
+  const poseAtlases={
+    carrySide:'side',carryNorth:'north',carrySouth:'south',carryNe:'ne',carrySe:'se',
+    attackNe:'ne',attackSe:'se',offNe:'ne',offSe:'se'
+  };
+  const atlasFiles={
+    carrySide:'carry-east',carryNorth:'carry-north',carrySouth:'carry-south',
+    carryNe:'carry-ne',carrySe:'carry-se',attackNe:'attack-ne',attackSe:'attack-se',
+    offNe:'off-attack-ne',offSe:'off-attack-se'
+  };
   const images=Object.fromEntries(Object.entries({
     side:legacyRoot+'hero-painted',north:legacyRoot+'hero-north',south:legacyRoot+'hero-south',
     ne:artRoot+'hero-ne',se:artRoot+'hero-se',
-    attackNorth:artRoot+'attack-north',attackSouth:artRoot+'attack-south'
+    attackNorth:artRoot+'attack-north',attackSouth:artRoot+'attack-south',
+    ...Object.fromEntries(Object.entries(atlasFiles).map(([atlas,file])=>[atlas,artRoot+file]))
   }).map(([view,path])=>{
     const atlas=new Image();
     atlas.src=path+'.webp';
@@ -58,6 +68,13 @@
       [[-10.4,-95.4,21.4,-83.2,2.1,-102.8,-20.5,-1.9,19.5,1.0],[-20.0,-92.3,16.1,-82.7,-1.4,-101.5,-6.2,1.0,-0.2,-0.6],[-24.4,-66.2,20.6,-79.3,0.0,-101.5,-7.3,-3.5,7.1,1.0]],
       [[-14.8,-52.2,26.5,-57.5,2.5,-101.0,-22.4,-1.0,22.1,1.0],[-8.4,-72.9,29.2,-58.4,-0.7,-100.2,-14.2,-10.9,7.0,0.0],[-9.1,-65.3,29.8,-56.2,2.2,-100.0,-13.4,-10.1,9.0,0.3]]
     ]};
+  Object.assign(guides, Panki835PoseGuides);
+  const carryByClass={warrior:'greatsword',mage:'staff',archer:'bow'};
+  const carryDirections={side:'carrySide',north:'carryNorth',south:'carrySouth',ne:'carryNe',se:'carrySe'};
+  const attacksByView={north:'attackNorth',south:'attackSouth',ne:'attackNe',se:'attackSe'};
+  const offhandByView={ne:'offNe',se:'offSe'};
+  const carryJobs=['warrior','mage','archer'];
+  const offhandJobs=['warrior','mage','rogue'];
   const compass=['east','se','south','sw','west','nw','north','ne'];
   const bodySizes={
     warrior:{shoulder:17,waist:11,hem:14,crown:11,skull:11},
@@ -78,7 +95,10 @@
   }
 
   function paintedFrame(job,col,profile,view){
-    const row=jobs.indexOf(job);
+    const carry=view.startsWith('carry');
+    const offhand=view.startsWith('off');
+    const attack=view.startsWith('attack')||offhand;
+    const row=(carry?carryJobs:offhand?offhandJobs:jobs).indexOf(job);
     if(row<0||!images[view]?.naturalWidth)return null;
     const key='fieldPaint835-'+job+'-'+view+'-'+col+'-'+profile;
     if(frames.has(key))return frames.get(key);
@@ -86,15 +106,15 @@
     canvas.width=128;canvas.height=144;
     canvas.getContext('2d').drawImage(images[view],col*128,row*144,128,144,0,0,128,144);
     const [mx,my,ox,oy,hx,hy,lx,ly,rx,ry]=guides[view][row][col];
-    const rear=view==='north'||view==='ne'||view==='attackNorth';
-    const attack=view.startsWith('attack');
-    const diagonal=view==='ne'||view==='se';
+    const facing=poseAtlases[view]||view;
+    const rear=facing==='north'||facing==='ne'||facing==='attackNorth';
+    const diagonal=facing==='ne'||facing==='se';
     const size=bodySizes[job];
-    const shift=view==='side'?6:diagonal?3:0;
+    const shift=facing==='side'?6:diagonal?3:0;
     const crownX=hx-(diagonal&&!rear?2:0);
     const hips=attack?Math.max(-9,Math.min(9,hx*.35)):hx-shift;
     const shoulders=attack?hx*.72:hx-shift;
-    const height=view==='side'?17:16;
+    const height=facing==='side'?17:16;
     const trunk={top:[shoulders,hy+height],belt:[hips,hy+44],hem:[hips,hy+65],
       widths:[size.shoulder-(diagonal?2:0),size.waist,size.hem],face:[hx,hy],angle:attack?Math.atan2(shoulders-hips,31):0};
     const armorMesh=RPGBodyFit.mesh(trunk);
@@ -102,7 +122,7 @@
       bodyFit:trunk,armorMesh,torso:armorMesh.chest,headAngle:trunk.angle,
       feet:[{visible:true,x:lx,y:ly,angle:0},{visible:true,x:rx,y:ry,angle:0}]};
     // Compute elbows by body side, which differs between front and back artwork.
-    const mainLeft=!rear&&view!=='side';
+    const mainLeft=!rear&&facing!=='side';
     anchors.mainElbow=RPGBodyFit.arm(anchors,'main',job);
     anchors.offElbow=RPGBodyFit.arm(anchors,'off',job);
     if(!mainLeft){
@@ -114,33 +134,46 @@
       anchors.mainElbow=elbow(anchors.main,1);
       anchors.offElbow=elbow(anchors.off,-1);
     }
-    const frame={canvas,anchors,key,frame:col,view,rear,attack,grip:{profile,kind:attack?'attacks':'locomotion',col}};
+    const frame={canvas,anchors,key,frame:col,view:facing,rear,attack,diagonal,carry,offhand,grip:{profile,kind:attack?'attacks':'locomotion',col}};
     frames.set(key,frame);
     return frame;
   }
 
-  function verticalAttack(g,action,aim){
-    if(Math.abs(aim.y)<Math.abs(aim.x)*.91)return null;
+  function attackFrame(g,action,aim,view,profile){
+    const atlas=attacksByView[view];
+    if(!atlas)return null;
     const duration=action?.duration||.4;
     const elapsed=(action?.age||0)-duration*(action?.releaseRatio??.45);
     const phase=!action?.fired?0:elapsed<duration*.27?1:2;
-    return paintedFrame(g.s.classId,phase,RPGGripMotion.profile(g),aim.y<0?'attackNorth':'attackSouth');
+    const usesOffHand=action?.hand==='offHand'&&!RPGWeaponRig.twoHand(action.subtype);
+    const offAtlas=usesOffHand&&offhandJobs.includes(g.s.classId)?offhandByView[view]:null;
+    if(offAtlas){
+      return paintedFrame(g.s.classId,phase,profile,offAtlas)
+        ||paintedFrame(g.s.classId,phase,profile,view==='ne'?'attackNorth':'attackSouth');
+    }
+    return paintedFrame(g.s.classId,phase,profile,atlas)
+      ||((view==='ne'||view==='se')&&paintedFrame(g.s.classId,phase,profile,aim.y<0?'attackNorth':'attackSouth'));
   }
 
   RPGRenderer.prototype.gothicBareFrame=function(g,p){
     if(!composing||p!==g.world.player)return sourceFrame.call(this,g,p);
     const action=g.release830||p.weaponAction;
     const aim=action?.aim||(g.skillAim?g.aim():{x:p.faceX,y:p.faceY});
-    if(action||g.skillAim)return verticalAttack(g,action,aim)||sourceFrame.call(this,g,p);
-    if(p.hit>0)return sourceFrame.call(this,g,p);
-    const view=direction(aim);
+    const sector=direction(aim);
+    const view={east:'side',west:'side',nw:'ne',sw:'se'}[sector]||sector;
     const profile=RPGGripMotion.profile(g);
+    if(action||g.skillAim)return attackFrame(g,action,aim,view,profile)||sourceFrame.call(this,g,p);
+    if(p.hit>0)return sourceFrame.call(this,g,p);
     const col=p.moving?1+Math.floor((p.walkDistance||0)/26)%2:0;
-    const side=view==='east'||view==='west';
-    if(side&&(profile==='twohand'||profile==='dual'&&col===2))return sourceFrame.call(this,g,p);
-    const diagonal=view==='ne'||view==='nw'?'ne':view==='se'||view==='sw'?'se':null;
-    return paintedFrame(g.s.classId,col,profile,diagonal||(side?'side':view))
-      ||(diagonal&&paintedFrame(g.s.classId,col,profile,diagonal==='ne'?'north':'south'))
+    const equipped=RPGEquipment.weapon(g.s.gear)?.subtype;
+    if(equipped&&carryByClass[g.s.classId]===equipped){
+      const carryFrame=paintedFrame(g.s.classId,col,profile,carryDirections[view]);
+      if(carryFrame)return carryFrame;
+    }
+    if(view==='side'&&(profile==='twohand'||profile==='dual'&&col===2))return sourceFrame.call(this,g,p);
+    const fallback=view==='ne'?'north':view==='se'?'south':null;
+    return paintedFrame(g.s.classId,col,profile,view)
+      ||(fallback&&paintedFrame(g.s.classId,col,profile,fallback))
       ||sourceFrame.call(this,g,p);
   };
 
@@ -245,9 +278,9 @@
   function equipmentPose(g,p,bare,a,pose,action,aim){
     const {mainHand,offHand}=g.s.gear;
     const scoped=!!(action||g.skillAim);
-    const swap=bare.attack&&action?.hand==='offHand'&&!pose.twoHand;
-    const diagonal=bare.view==='ne'||bare.view==='se';
-    const flip=bare.attack?!!swap:(!bare.view||bare.view==='side'||diagonal)&&aim.x<0;
+    const swap=bare.attack&&!bare.diagonal&&action?.hand==='offHand'&&!pose.twoHand;
+    const mirror=(!bare.view||bare.view==='side'||bare.diagonal)&&aim.x<0;
+    const flip=bare.attack&&!bare.diagonal?!!swap:mirror;
     const magnitude=Math.hypot(aim.x||0,aim.y||0)||1;
     const faceX=(aim.x||0)*(flip?-1:1)/magnitude,faceY=(aim.y||0)/magnitude;
     const axis=Math.atan2(faceX,-faceY);
@@ -255,7 +288,7 @@
     const kind=pose.type;
     const isRanged=kind==='bow'||kind==='crossbow';
     const main=swap?a.off:a.main,off=swap?a.main:a.off;
-    const archerGrip=bare.attack&&g.s.classId==='archer'&&isRanged;
+    const archerGrip=(bare.attack||bare.carry)&&g.s.classId==='archer'&&isRanged;
     const heldMain=archerGrip?off:main,heldOff=archerGrip?main:off;
     const phase=(bare.grip?.col||0)%3;
     const sway=p.moving&&!scoped?(p.walkDistance||0)*.08:0;
@@ -264,14 +297,19 @@
     const next={...pose,mainArm:{...pose.mainArm,hand:heldMain},offArm:{...pose.offArm,hand:heldOff}};
     if(pose.twoHand){
       if(isRanged){
-        next.mainAngle=scoped?rangedAxis:depthCarry+(Math.cos(axis)<0?.16:-.12)+Math.sin(sway)*.08;
+        const carriedAngle=bare.carry?depthCarry*.38+Math.sin(sway)*.09:depthCarry+(Math.cos(axis)<0?.16:-.12)+Math.sin(sway)*.08;
+        next.mainAngle=scoped?rangedAxis:carriedAngle;
         next.draw=(g.skillAim||action&&!action.fired)?1:0;
       }else{
         const dx=heldMain.x-heldOff.x,dy=heldMain.y-heldOff.y;
         const staffAxis=Math.atan2(dx,-dy);
         const gripDistance=Math.hypot(dx,dy);
         const fallback=scoped?axis+[-.9,0,.53][phase]:carry+depthCarry;
-        next.mainAngle=gripDistance>=4&&gripDistance<(scoped?28:18)?staffAxis:fallback;
+        const swordCarry=bare.carry&&kind==='greatsword';
+        const staffCarry=bare.carry&&kind==='staff';
+        const matchGrip=gripDistance>=3&&gripDistance<(scoped||swordCarry?30:16);
+        next.mainAngle=staffCarry?Math.max(-.31,Math.min(.31,matchGrip?staffAxis:depthCarry*.42+Math.sin(sway)*.10))
+          :matchGrip?staffAxis:fallback;
       }
     }else{
       next.mainAngle=carry+depthCarry;
@@ -280,7 +318,7 @@
         const quick=['dagger','claw','wand'].includes(kind);
         const arc=quick?[-.60,.03,.57]:[-1.17,.08,.83];
         const activeHand=action?.hand==='offHand'?'offAngle':'mainAngle';
-        next[activeHand]=axis+arc[phase]*(swap?-1:1);
+        next[activeHand]=axis+arc[phase]*(swap||bare.offhand?-1:1);
       }
     }
     const mainItem=mainHand||(pose.twoHand?offHand:null);
