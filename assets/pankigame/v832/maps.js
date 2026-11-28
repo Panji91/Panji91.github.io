@@ -103,6 +103,11 @@
   RPGPaintedCollision.install = function(w) {
     const art = artFor(w.map);
     if (!art) return originalInstall.call(this,w);
+    w.paintedScene = {
+      kind:art.image,
+      lanes:Object.values(art.lanes).map(lane=>lane.map(p=>point(w.map,p))),
+      gates:Object.entries(art.gates).map(([name,p])=>({name,...point(w.map,p)}))
+    };
     w.paintedFloor = art.floor.map(p=>point(w.map,p));
     w.paintedSolids = art.solids.map(poly=>poly.map(p=>point(w.map,p)));
     w.paintedGrid = new Map();
