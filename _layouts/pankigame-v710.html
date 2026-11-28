@@ -1,0 +1,1 @@
+{% capture legacy %}{% include pankigame-v604.html %}{% endcapture %}{% capture modules %}<script src="/assets/pankigame/v710/materials.js"></script><script src="/assets/pankigame/v710/combat.js"></script><script src="/assets/pankigame/v710/settings.js"></script></body></html>{% endcapture %}{{ legacy | replace_first: '</body></html>', modules }}
