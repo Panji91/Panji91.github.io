@@ -2,8 +2,11 @@
 (() => {
   const V=Panki800;
   const root='/assets/pankigame/v834/';
-  const atlas=new Image();
-  atlas.src=root+'hero-painted.webp';
+  const images=Object.fromEntries(Object.entries({side:'hero-painted',north:'hero-north',south:'hero-south'}).map(([view,name])=>{
+    const atlas=new Image();
+    atlas.src=root+name+'.webp';
+    return [view,atlas];
+  }));
   const jobs=['warrior','mage','archer','rogue'];
   const sourceFrame=RPGRenderer.prototype.gothicBareFrame;
   const frames=new Map();
@@ -16,34 +19,56 @@
     [[25.5,-59.5,-8.6,-54.9,14.4,-101.7,-11.9,-0.4,23.8,-6.2],[30.9,-64.3,-20.5,-57.0,14.3,-102.4,-23.1,-7.3,26.6,-0.3],[27.5,-67.2,7.1,-59.5,13.2,-102.6,-32.3,-6.7,28.2,-0.3]],
     [[28.7,-56.9,-7.3,-53.9,18.3,-100.4,-10.6,-0.4,24.2,-5.5],[33.2,-60.8,-19.7,-57.8,20.1,-101.9,-21.3,-5.3,26.6,-0.3],[25.6,-66.9,5.7,-60.0,12.4,-101.1,-31.7,-5.0,24.0,-0.3]]
   ];
-  function paintedFrame(job,col,profile) {
+  const northRegistration=[
+    [[25.5,-51.6,-27.4,-53.2,0.4,-103.4,-15.1,-0.3,11.9,-0.3],[27.7,-50.9,-29.1,-63.5,0.3,-103.1,-8.3,-0.3,5.3,-19.8],[23.8,-72.0,-31.1,-52.9,-0.2,-103.5,-0.5,-1.0,4.4,-0.3]],
+    [[25.9,-52.6,-25.8,-52.3,-0.4,-100.7,-15.1,-0.4,13.8,-0.4],[31.9,-49.9,-26.4,-65.1,0.5,-101.1,-6.7,-0.4,7.9,-15.6],[25.3,-69.7,-29.4,-52.2,-0.3,-100.8,-0.6,-1.3,4.2,-0.4]],
+    [[23.9,-50.3,-25.4,-51.9,0.2,-101.5,-12.9,-0.3,13.1,-0.3],[26.7,-52.3,-30.5,-59.5,0.1,-102.8,-7.5,-0.3,4.0,-20.4],[23.4,-72.2,-27.5,-52.0,-0.4,-100.6,-0.8,-3.3,4.1,-0.3]],
+    [[26.5,-50.4,-25.1,-50.7,-0.1,-104.3,-12.8,-0.4,14.2,-0.4],[30.2,-50.4,-28.6,-61.4,0.3,-103.3,-7.5,-0.4,4.2,-18.5],[26.5,-71.0,-28.3,-51.5,0.2,-104.6,-0.4,-3.9,4.9,-0.4]]
+  ];
+  const southRegistration=[
+    [[-22.1,-53.4,23.3,-53.4,-0.2,-104.4,-18.5,-0.3,17.7,-0.7],[-24.8,-55.7,22.0,-58.3,0.1,-104.1,-5.9,-0.3,4.1,-14.3],[-14.1,-65.0,24.3,-59.0,-0.2,-104.1,-0.9,-0.7,4.4,-0.3]],
+    [[-20.8,-53.2,22.1,-52.9,-0.0,-104.1,-18.2,-0.3,17.0,-0.7],[-22.7,-57.2,17.8,-58.2,0.2,-103.2,-3.1,-0.3,1.5,-0.7],[-11.1,-62.9,25.6,-58.7,0.1,-103.5,-0.6,-1.0,5.0,-0.3]],
+    [[-18.9,-52.7,20.0,-53.4,-0.4,-104.8,-18.2,-0.3,16.7,-0.3],[-21.3,-56.9,18.8,-59.1,0.1,-104.2,-2.5,-0.3,1.1,-0.3],[-5.5,-61.4,22.1,-61.4,0.5,-105.1,-0.9,-0.3,4.1,-0.3]],
+    [[-20.3,-52.3,22.1,-51.9,0.4,-101.9,-18.0,-0.3,17.9,-0.7],[-18.1,-59.8,25.0,-54.2,-0.1,-101.9,-1.4,-0.7,2.5,-0.3],[-10.8,-65.0,23.4,-57.2,-0.4,-102.3,-1.7,-0.7,2.9,-0.3]]
+  ];
+  const guides={side:registration,north:northRegistration,south:southRegistration};
+  function direction(p){
+    if(Math.abs(p.faceY||0)<=Math.abs(p.faceX||0)*1.18)return 'side';
+    return p.faceY<0?'north':'south';
+  }
+  function paintedFrame(job,col,profile,view) {
     const row=jobs.indexOf(job);
-    if(row<0)return null;
-    const key='fieldPaint834-'+job+'-'+col+'-'+profile;
+    if(row<0||!images[view].naturalWidth)return null;
+    const key='fieldPaint834-'+job+'-'+view+'-'+col+'-'+profile;
     if(frames.has(key))return frames.get(key);
     const canvas=document.createElement('canvas');
     canvas.width=128;canvas.height=144;
-    canvas.getContext('2d').drawImage(atlas,col*128,row*144,128,144,0,0,128,144);
-    const [mx,my,ox,oy,hx,hy,lx,ly,rx,ry]=registration[row][col];
-    const trunk={top:[hx-6,hy+17],belt:[hx-8,hy+43],hem:[hx-10,hy+65],
+    canvas.getContext('2d').drawImage(images[view],col*128,row*144,128,144,0,0,128,144);
+    const [mx,my,ox,oy,hx,hy,lx,ly,rx,ry]=guides[view][row][col];
+    const slope=view==='side'?1:0;
+    const trunk={top:[hx-6*slope,hy+17],belt:[hx-8*slope,hy+43],hem:[hx-10*slope,hy+65],
       widths:[job==='warrior'?15:13,10,12],face:[hx,hy],angle:0};
     const armorMesh=RPGBodyFit.mesh(trunk);
-    const anchors={main:{x:mx,y:my},off:{x:ox,y:oy},face:{x:hx,y:hy},head:{x:hx-3,y:hy-4},
+    const anchors={main:{x:mx,y:my},off:{x:ox,y:oy},face:{x:hx,y:hy},head:{x:hx-3*slope,y:hy-4},
       bodyFit:trunk,armorMesh,torso:armorMesh.chest,headAngle:0,
       feet:[{visible:true,x:lx,y:ly,angle:0},{visible:true,x:rx,y:ry,angle:0}]};
     anchors.mainElbow=RPGBodyFit.arm(anchors,'main',job);
     anchors.offElbow=RPGBodyFit.arm(anchors,'off',job);
-    const frame={canvas,anchors,key,frame:col,grip:{profile,kind:'locomotion',col}};
+    const frame={canvas,anchors,key,frame:col,view,grip:{profile,kind:'locomotion',col}};
     frames.set(key,frame);
     return frame;
   }
 
   RPGRenderer.prototype.gothicBareFrame=function(g,p) {
-    if(composing&&p===g.world.player&&atlas.naturalWidth&&!p.weaponAction&&!p.hit&&!g.skillAim){
+    if(composing&&p===g.world.player&&!p.weaponAction&&!p.hit&&!g.skillAim){
       const profile=RPGGripMotion.profile(g);
-      if(profile!=='twohand'){
-        const col=p.moving?1+Math.floor((p.walkDistance||0)/26)%2:0;
-        if(col!==2||profile!=='dual')return paintedFrame(g.s.classId,col,profile)||sourceFrame.call(this,g,p);
+      const col=p.moving?1+Math.floor((p.walkDistance||0)/26)%2:0;
+      const view=direction(p);
+      const vertical=view==='side'?null:paintedFrame(g.s.classId,col,profile,view);
+      if(vertical)return vertical;
+      if(profile!=='twohand'&&(col!==2||profile!=='dual')){
+        const side=paintedFrame(g.s.classId,col,profile,'side');
+        if(side)return side;
       }
     }
     return sourceFrame.call(this,g,p);
@@ -64,13 +89,19 @@
       const bare=renderer.gothicBareFrame(g,p);
       if(!bare?.grip)return null;
       const a=renderer.gothicAnchors(g,bare);
-      const body=renderer.gothicCostume(g,bare,a);
+      // The rear cape covers the frontal armor and jewelry. Hands and boots remain equipped.
+      const gear=g.s.gear;
+      const costume=bare.view==='north'
+        ? {s:{classId:g.s.classId,gear:{gloves:gear.gloves,boots:gear.boots,ring1:gear.ring1,ring2:gear.ring2}}}
+        : g;
+      const body=renderer.gothicCostume(costume,bare,a);
       const pose=g.weaponPose(p);
       c.clearRect(0,0,width,height);
       c.save();
       try{
         c.translate(originX,originY);
-        c.scale((p.weaponAction?.aim.x??p.faceX)<0?-1:1,1);
+        const flip=(!bare.view||bare.view==='side')&&(p.weaponAction?.aim.x??p.faceX)<0;
+        c.scale(flip?-1:1,1);
         c.drawImage(body,-64,-132);
         if(pose.twoHand){
           renderer.rigWeapon(c,g.s.gear.mainHand||g.s.gear.offHand,pose,'mainHand',t);
