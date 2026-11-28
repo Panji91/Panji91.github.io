@@ -1,6 +1,7 @@
 ---
-title: ""
+title: "잿빛의 서약"
 permalink: /game/
-layout: pankigame
+# Update this layout for each release. The public game URL stays fixed.
+layout: pankigame-v833
 comments: false
 ---
