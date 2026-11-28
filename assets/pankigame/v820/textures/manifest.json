@@ -1,0 +1,86 @@
+[
+  {
+    "path": "PavingStones147_1K-JPG_AmbientOcclusion.jpg",
+    "sha256": "1a19dbc5770f2e481c453cce06bc124e0b87bcc7cde2b9522f2cd807ccecd199",
+    "bytes": 782061,
+    "source": "https://ambientcg.com/get?file=PavingStones147_1K-JPG.zip",
+    "license": "CC0-1.0"
+  },
+  {
+    "path": "PavingStones147_1K-JPG_Color.jpg",
+    "sha256": "08ede0a558000130019e6bc39b4d6ea7c0bf92bcbbdf5a508cfeaa6ddcaca017",
+    "bytes": 1435336,
+    "source": "https://ambientcg.com/get?file=PavingStones147_1K-JPG.zip",
+    "license": "CC0-1.0"
+  },
+  {
+    "path": "PavingStones147_1K-JPG_NormalGL.jpg",
+    "sha256": "75a7d1505f2d0e885491878b1fc9acbfde8f7bd13d2e1a43ed3fa05895571153",
+    "bytes": 2123219,
+    "source": "https://ambientcg.com/get?file=PavingStones147_1K-JPG.zip",
+    "license": "CC0-1.0"
+  },
+  {
+    "path": "PavingStones147_1K-JPG_Roughness.jpg",
+    "sha256": "8e0d769954f62e7c2a44a059ee8e1da3aff819ebd4471df72bd94798d17a172f",
+    "bytes": 695805,
+    "source": "https://ambientcg.com/get?file=PavingStones147_1K-JPG.zip",
+    "license": "CC0-1.0"
+  },
+  {
+    "path": "PavingStones069_1K-JPG_AmbientOcclusion.jpg",
+    "sha256": "43b920f01866fe4a07734b85bf1cde80b93cb81143176a937feafbd4fb303071",
+    "bytes": 234581,
+    "source": "https://ambientcg.com/get?file=PavingStones069_1K-JPG.zip",
+    "license": "CC0-1.0"
+  },
+  {
+    "path": "PavingStones069_1K-JPG_Color.jpg",
+    "sha256": "0f2ef064b4f7358aac3c7c8465fb345eeed009b660090d14bbf2ab47042b2328",
+    "bytes": 719234,
+    "source": "https://ambientcg.com/get?file=PavingStones069_1K-JPG.zip",
+    "license": "CC0-1.0"
+  },
+  {
+    "path": "PavingStones069_1K-JPG_NormalGL.jpg",
+    "sha256": "b7f20fe0253020506b4d9422d698f77f3ef47975b3a372d4360ecdcec4c887ca",
+    "bytes": 896697,
+    "source": "https://ambientcg.com/get?file=PavingStones069_1K-JPG.zip",
+    "license": "CC0-1.0"
+  },
+  {
+    "path": "PavingStones069_1K-JPG_Roughness.jpg",
+    "sha256": "86a34ba0b705f67bb3088751c561d4137df4d6c9a9430dbb261c9353c5f962be",
+    "bytes": 191410,
+    "source": "https://ambientcg.com/get?file=PavingStones069_1K-JPG.zip",
+    "license": "CC0-1.0"
+  },
+  {
+    "path": "PavingStones143_1K-JPG_AmbientOcclusion.jpg",
+    "sha256": "1bb21096cec3b5215b4dac392e513a57da4c3abc87cfe3f7f5429b86c15a4b4c",
+    "bytes": 370366,
+    "source": "https://ambientcg.com/get?file=PavingStones143_1K-JPG.zip",
+    "license": "CC0-1.0"
+  },
+  {
+    "path": "PavingStones143_1K-JPG_Color.jpg",
+    "sha256": "a5cf8e64eef31e1549905c13dca7d380a630234fe035cf968d2210da8bec7f5b",
+    "bytes": 834062,
+    "source": "https://ambientcg.com/get?file=PavingStones143_1K-JPG.zip",
+    "license": "CC0-1.0"
+  },
+  {
+    "path": "PavingStones143_1K-JPG_NormalGL.jpg",
+    "sha256": "2e28b3ce29992c9216cc0661a87416ce635962d048bbcf0c5fa138ac6a0bc5a5",
+    "bytes": 1016383,
+    "source": "https://ambientcg.com/get?file=PavingStones143_1K-JPG.zip",
+    "license": "CC0-1.0"
+  },
+  {
+    "path": "PavingStones143_1K-JPG_Roughness.jpg",
+    "sha256": "69c39cd922e9f8e3fd7bca87a7c1f5bc0b2e511483bccd29ba9ad195cf77121a",
+    "bytes": 330127,
+    "source": "https://ambientcg.com/get?file=PavingStones143_1K-JPG.zip",
+    "license": "CC0-1.0"
+  }
+]
