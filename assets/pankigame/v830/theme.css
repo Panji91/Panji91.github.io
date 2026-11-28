@@ -7,7 +7,13 @@
 }
 #panki3d,#panki3dLabels,#world{z-index:0}
 #world{position:relative}
-.panki-v830 #topbar,.panki-v830 #bottomline,.panki-v830 #minimapButton,.panki-v830 #dialog,.panki-v830 #inspectorCard{
+/* Keep the world visible behind the HUD and boss introductions. */
+#bossIntro .cinema-top,#bossIntro .cinema-bottom{display:none}
+.panki-v830 #bottomline{
+  color:var(--v830-paper);
+  text-shadow:0 1px 2px #07090b,0 0 4px #07090b;
+}
+.panki-v830 #minimapButton,.panki-v830 #dialog,.panki-v830 #inspectorCard{
   color:var(--v830-paper);
   border-color:var(--v830-border);
   background:linear-gradient(155deg,rgba(42,41,35,.96),rgba(17,22,25,.96));
