@@ -1,0 +1,34 @@
+name: Ashen Oath asset acquisition
+on:
+  push:
+    paths:
+      - 'tools/game-assets/download.py'
+      - '.github/workflows/game-assets.yml'
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: ashen-oath-assets
+  cancel-in-progress: false
+jobs:
+  acquire:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python tools/game-assets/download.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ashen-oath-textures
+          path: assets/pankigame/v820/textures/
+      - name: Commit validated textures
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add assets/pankigame/v820/textures/
+          git diff --cached --quiet && exit 0
+          git commit -m "Import validated CC0 game textures"
+          git push
