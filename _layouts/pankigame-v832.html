@@ -1,0 +1,21 @@
+{% capture legacy %}{% include pankigame-v604.html %}{% endcapture %}
+{% capture modules %}
+<link rel="stylesheet" href="/assets/pankigame/v830/theme.css">
+<script src="/assets/pankigame/v800/mesh.js"></script>
+<script src="/assets/pankigame/v800/world.js"></script>
+<script src="/assets/pankigame/v810/actors.js"></script>
+<script src="/assets/pankigame/v800/software.js"></script>
+<script src="/assets/pankigame/v831/renderer.js"></script>
+<script src="/assets/pankigame/v830/art.js"></script>
+<script src="/assets/pankigame/v810/detail.js"></script>
+<script src="/assets/pankigame/v810/finish.js"></script>
+<script src="/assets/pankigame/v820/materials.js"></script>
+<script src="/assets/pankigame/v830/rig.js"></script>
+<script src="/assets/pankigame/v831/combat.js"></script>
+<script src="/assets/pankigame/v830/effects.js"></script>
+<script src="/assets/pankigame/v830/ui.js"></script>
+<script src="/assets/pankigame/v831/painted.js"></script>
+<script src="/assets/pankigame/v832/maps.js"></script>
+<script src="/assets/pankigame/v832/attacks.js"></script>
+</body></html>{% endcapture %}
+{{ legacy | replace_first: '</body></html>', modules }}
