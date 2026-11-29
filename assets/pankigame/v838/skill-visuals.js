@@ -317,11 +317,14 @@
     return {x:f.x,y:f.y,tx:f.tx,ty:f.ty,r:radius,a:f.angle||0,q,life:f.life,profile:styled,basic:!spell&&(f.kind==='slash'||f.kind==='vfxSlash'),persistent:false};
   }
 
+  V.zoneCenter838=(zone,world)=>
+    zone.follow&&!zone.enemy&&zone.kind!=='danger'?(world?.player||zone):zone;
+
   function zoneData(zone,g){
     if(zone.life<=0||zone.enemy||zone.kind==='danger')return null;
     const profile=profiles[signatures(zone)]||profiles[zone.kind]||
       (zone.kind==='orbit'?profiles.orbital:zone.kind==='firewall'?profiles.fireWall:fleck);
-    const center=zone.follow&&g?g.world.player:zone;
+    const center=V.zoneCenter838(zone,g?.world);
     return {x:center.x,y:center.y,r:zone.radius||42,a:zone.angle||0,q:0,life:zone.life,profile,persistent:true};
   }
 
@@ -436,7 +439,7 @@
       effectLighting(data,light);
       run(noInk,data,g,g.time,paint);
     };
-    for(const z of w.zones||[])if(scene.near(z,210))draw(zoneData(z,g));
+    for(const z of w.zones||[])if(scene.near(V.zoneCenter838(z,w),210))draw(zoneData(z,g));
     for(const f of w.fx||[])if(f.kind!=='text'&&scene.near(f,170))draw(impactData(f));
     for(const b of w.projectiles||[])if(scene.near(b,48)){
       const v=missile(b);
