@@ -105,7 +105,7 @@ this.staticBuffer=gl.createBuffer();this.dynamicBuffer=gl.createBuffer();this.ct
    this.text(d,RPGExpansion.runes[d.rune]?.name||'룬',-18,'#d4c4a1',10);
  }
  for(const po of w.portals||[]){if(!visible(po)||(po.hidden&&Math.hypot(po.x-p.x,po.y-p.y)>210))continue;let color=po.kind==='endgame'?'#9bd9d7':po.hidden?'#c6a1f0':'#e7b765';V.cornerMarks837(m,po.x,po.y,29,color);for(let i=0;i<12;i++){let a=i*V.TAU/12+t*.5;m.frustum(po.x+Math.cos(a)*24,po.y+Math.sin(a)*24,4+(i*13+t*18)%47,1.7,0,7,color,3,4)}this.text(po,po.label||po.name||'이동',100,color,12)}
- for(const z of w.zones||[])if(visible(z))V.drawZone837(m,z,t,g);
+ for(const z of w.zones||[])if(visible(V.zoneCenter838(z,w)))V.drawZone837(m,z,t,g);
  V.drawBuffs837(m,g,t);
  for(const b of w.projectiles||[])if(visible(b)){
    V.drawProjectile837(m,b);
