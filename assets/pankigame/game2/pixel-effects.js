@@ -314,7 +314,9 @@
       hits.set(game, record);
     }
     const material = profileOf(spell)?.[0] || (projectile?.kind === 'fire' ? 'fire' : player ? 'blood' : 'ember');
-    record.list.set(actor, {x: actor.x, y: actor.y, actor, boss: Boolean(actor.boss), at: game.time || 0, direction, material, player});
+    const action = game.release830 || w.player.weaponAction;
+    const weapon = !player && !spell && action?.kind === 'basic' ? action.subtype : null;
+    record.list.set(actor, {x: actor.x, y: actor.y, actor, boss: Boolean(actor.boss), at: game.time || 0, direction, material, player, weapon});
   }
 
   if (typeof ArtisanGame !== 'undefined') {
@@ -359,6 +361,16 @@
       const y = actor.hp > 0 || value.player ? actor.y : value.y;
       const scale = value.boss ? 1.55 : 1;
       if (!near(x, y, 35)) continue;
+      const q = age/.19;
+      if (value.weapon === 'greatsword') {
+        const [sx,sy] = view.point(x,y,43*scale);
+        const span = Math.max(5,32*view.zoom*scale)*(1-q);
+        line(c,[sx-span,sy+span*.6],[sx+span,sy-span*.6],palette.steel[2],2);
+        line(c,[sx-span*.6,sy+span*.36],[sx+span*.6,sy-span*.36],palette.steel[3]);
+      } else if (value.weapon === 'hammer') {
+        const point = view.point(x,y,38*scale);
+        spark(c,point,palette.stone,q,Math.max(6,38*scale*view.zoom),value.direction,6);
+      }
       spark(c, view.point(x + Math.cos(value.direction) * 4, y, 43 * scale), palette[value.material] || palette.ember,
         g.reducedMotion ? .32 : age / .19, Math.max(4, 25 * scale * view.zoom), value.direction, g.reducedMotion ? 4 : 7);
     }

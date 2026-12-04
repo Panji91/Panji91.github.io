@@ -2,12 +2,21 @@
 (() => {
   const prefix = new URL('.', document.currentScript.src).href;
   const jobs = ['warrior', 'mage', 'archer', 'rogue'];
-  const weaponFits = [
-    ['sword', 'greatsword'], ['staff'], ['bow'], ['dagger']
-  ];
   const size = {width: 88, height: 80, foot: 75};
   const assets = {};
   const heroTravel = new WeakMap();
+  const combatIdle = new WeakMap();
+
+  function readyStance(g, actor) {
+    if (g.town) { combatIdle.delete(actor); return false; }
+    let state = combatIdle.get(actor);
+    if (!state || state.world !== g.world) {
+      state = {world:g.world, lastAttack:g.time};
+      combatIdle.set(actor,state);
+    }
+    if (actor.weaponAction) state.lastAttack = g.time;
+    return g.time-state.lastAttack < 20;
+  }
   for (const [key, file] of Object.entries({hero: 'heroes.png', idle: 'hero-idle.png', walk: 'hero-walk.png', front: 'walk-front.png', rear: 'walk-rear.png',
     side: 'walk-side.png', enemy: 'encounters.png', people: 'townsfolk.png',
     bosses: 'boss-poses.png', creatures: 'creature-poses.png'})) {
@@ -137,6 +146,13 @@
   ];
   const IDLE_ROWS = {side: 0, front: 1, rear: 2, diagonal: 3};
   const sector = (x,y) => (Math.round(Math.atan2(y,x)/(Math.PI/4))+8)%8;
+  const heroSheets = {hero: 'heroes', idle: 'hero-idle', walk: 'hero-walk',
+    front: 'walk-front', side: 'walk-side', rear: 'walk-rear'};
+
+  function heroCell(sheet, index) {
+    const canvas = cell(assets[sheet], index);
+    return canvas ? {canvas, sheet: heroSheets[sheet], index} : null;
+  }
 
   function travel(actor, world, aimX, aimY) {
     const previous = heroTravel.get(actor);
@@ -156,18 +172,18 @@
   function standingFrame(column, path) {
     const row = IDLE_ROWS[path.sheet];
     const stand = path.sheet === 'diagonal' && path.rear
-      ? null : cell(assets.idle,row*4+column);
-    return stand || cell(assets.hero,(path.rear ? 4 : 0)+column);
+      ? null : heroCell('idle',row*4+column);
+    return stand || heroCell('hero',(path.rear ? 4 : 0)+column);
   }
 
   function walkingFrame(column, path, phase) {
     if(path.sheet === 'diagonal') {
       const key = (path.rear ? 8 : 0)+Math.floor(phase/2)*4+column;
-      const frame = cell(assets.walk,key);
+      const frame = heroCell('walk',key);
       // The two passing poses keep the supporting foot at the same baseline.
       return {frame,compression:phase%2 ? .975 : 1};
     }
-    const frame = cell(assets[path.sheet], phase*4+column);
+    const frame = heroCell(path.sheet, phase*4+column);
     return {frame,compression:1};
   }
 
@@ -177,6 +193,7 @@
     const aimX = action?.aim?.x ?? actor.faceX ?? 1;
     const aimY = action?.aim?.y ?? actor.faceY ?? 0;
     const movement = travel(actor,g.world,aimX,aimY);
+    const ready = actor === g.world.player && readyStance(g,actor) && !movement.moving && !action;
     const direction = DIRECTIONS[action ? sector(aimX,aimY) : movement.way];
     const [x, y] = view.point(actor.x, actor.y);
     const pixel = view.zoom * (summoned ? 1.78 : 2.15);
@@ -184,24 +201,21 @@
     const stagger = tookHit ? Math.min(3, actor.hit * 10) : 0;
     const fade = summoned ? .62 : 1;
     const flip = direction.flip;
-    const gear = g.s.gear || {};
-    const type = gear.mainHand?.subtype || gear.offHand?.subtype;
-    const alternateWeapon = type && !weaponFits[column].includes(type);
-    const tailoredArmor = gear.armor && gear.armor.id !== 'starter-armor';
-    const tailored = alternateWeapon || gear.offHand || gear.helmet || gear.gloves || gear.boots || tailoredArmor;
+    const held = g.s.gear?.[action?.hand || 'mainHand'];
+    const strike = !summoned && action && action.subtype === held?.subtype
+      ? globalThis.PankiPixelGear?.attackPose(action) : null;
     blockShadow(c, x, y, 33, pixel);
 
-    if (!summoned && tailored) {
-      if (drawLegacy(c, Panki800.preparePaintedPlayer834?.({}, g, actor, g.time), view,
-        {lean: -stagger, fade}, 81)) return;
-    }
     let compression = 1;
     let frame;
-    if (action) {
+    if (strike) {
+      if (strike.row !== null) frame = heroCell('hero',strike.row*4+column);
+      if (!g.reducedMotion) compression = strike.compression;
+    } else if (action) {
       const release = action.releaseRatio ?? .45;
       const phase = action.duration > 0 ? action.age / action.duration : 0;
-      if (phase < release) frame = cell(assets.hero, 8 + column);
-      else if (phase < .94) frame = cell(assets.hero, 12 + column);
+      if (phase < release) frame = heroCell('hero', 8 + column);
+      else if (phase < .94) frame = heroCell('hero', 12 + column);
     } else if (movement.moving) {
       const phase = Math.floor(movement.length / [16,15,17,18][column]) % 4;
       const stride = walkingFrame(column,direction,phase);
@@ -212,8 +226,18 @@
     }
     frame ||= standingFrame(column,direction);
     if (frame) {
-      paint(c,frame,x,y,size.width*pixel,size.height*pixel*compression,
-        size.width*pixel/2,size.foot*pixel*compression,{flip,lean:-stagger,fade});
+      let {canvas} = frame;
+      let margin = 0;
+      if (!summoned && g.s.gear) {
+        const equipped = PankiPixelGear.compose(canvas,frame.sheet,frame.index,g.s.gear,{
+          rear: direction.rear, direction: direction.sheet, actionHand: action?.hand, swing: strike?.swing, ready
+        });
+        if (equipped) ({canvas, margin} = equipped);
+      }
+      if (ready) compression = .97;
+      const lean = (g.reducedMotion ? 0 : strike?.lean || (ready ? 2 : 0)) - stagger;
+      paint(c,canvas,x,y,canvas.width*pixel,canvas.height*pixel*compression,
+        (size.width/2+margin)*pixel,(size.foot+margin)*pixel*compression,{flip,lean,fade});
     } else standIn(c, x, y, pixel, g.cls?.color);
   }
 

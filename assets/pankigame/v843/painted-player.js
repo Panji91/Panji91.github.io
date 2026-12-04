@@ -499,7 +499,7 @@
   ArtisanGame.prototype.shoot=function(...args){
     const projectiles=this.world.projectiles,count=projectiles.length;
     const result=shoot.apply(this,args);
-    if(V.presentation831!=='3d'||V.mode==='classic'||V.failed||projectiles.length===count)return result;
+    if(globalThis.Game2Boot||V.presentation831!=='3d'||V.mode==='classic'||V.failed||projectiles.length===count)return result;
     const action=this.release830||this.world.player.weaponAction;
     const subtype=action?.subtype;
     if(!action?.aim||!['bow','crossbow','staff','wand'].includes(subtype))return result;
