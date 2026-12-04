@@ -1,0 +1,342 @@
+html.panki-pixel {
+  --pixel-ink: #141518;
+  --pixel-slate: #222327;
+  --pixel-panel: #282729;
+  --pixel-edge: #504940;
+  --pixel-rim: #77705e;
+  --pixel-gold: #d4bc8d;
+  --pixel-text: #e5dac5;
+  --pixel-muted: #b4aa99;
+  --pixel-shadow: #090a0c;
+  --gold: var(--pixel-gold);
+  --line: var(--pixel-edge);
+  color-scheme: dark;
+}
+
+.panki-pixel #app {
+  color: var(--pixel-text);
+  background-color: #242428;
+}
+
+.panki-pixel #world,
+.panki-pixel #minimap,
+.panki-pixel #titleArtwork,
+.panki-pixel #portrait,
+.panki-pixel #bossPoster,
+.panki-pixel .equipment-preview,
+.panki-pixel .v833-tile,
+.panki-pixel .class-portrait-art,
+.panki-pixel .skill-icon,
+.panki-pixel #actionBar button > span,
+.panki-pixel #navDrawer button > span,
+.panki-pixel #bagButton > span {
+  image-rendering: pixelated;
+}
+
+.panki-pixel #app button {
+  font-family: inherit;
+  border-radius: 1px;
+}
+
+.panki-pixel #app button:focus-visible {
+  outline: 2px solid #e6cc97;
+  outline-offset: 2px;
+}
+
+.panki-pixel #app kbd {
+  color: #d4bea0;
+  text-shadow: 1px 1px #090a0c;
+  font-variant-numeric: tabular-nums;
+}
+
+.panki-pixel :is(#heroButton, #minimapButton, #menuButton, #soundButton, #fullscreenButton, #navToggle, #bagButton, #returnButton, #navDrawer button, #skillDeckHandle button) {
+  color: var(--pixel-text);
+  background: var(--pixel-ink);
+  border: 1px solid var(--pixel-edge);
+  box-shadow: inset 0 1px #7468596b, 0 2px #0b0d0e9e;
+}
+
+.panki-pixel :is(#heroButton, #minimapButton, #menuButton, #soundButton, #fullscreenButton, #navToggle, #bagButton, #returnButton, #navDrawer button, #skillDeckHandle button):hover {
+  background-color: #312e2b;
+  border-color: var(--pixel-rim);
+}
+
+.panki-pixel #heroName {
+  color: #f0e2c7;
+}
+
+.panki-pixel #heroLevel,
+.panki-pixel #minimapButton > span,
+.panki-pixel #bottomline,
+.panki-pixel #place small {
+  color: var(--pixel-muted);
+}
+
+.panki-pixel #portrait {
+  background-color: #292729;
+  border: 1px solid #60584e;
+  border-radius: 0;
+  box-shadow: 0 1px #0a0b0d;
+}
+
+.panki-pixel #place b {
+  color: #e6d2aa;
+  text-shadow: -1px -1px #0d0d10, 1px -1px #0d0d10, -1px 1px #0d0d10, 2px 2px #0d0d10;
+}
+
+.panki-pixel #minimap {
+  border: 1px solid #363a39;
+  background-color: #171a1b;
+}
+
+.panki-pixel #questTracker,
+.panki-pixel #expeditionTracker,
+.panki-pixel #interactPrompt,
+.panki-pixel #recallHud {
+  color: var(--pixel-text);
+  border-color: #786347;
+  border-radius: 0;
+  background: #17181be8;
+  box-shadow: inset 0 1px #7468586b, 0 2px #0b0c0d99;
+}
+
+.panki-pixel #questTracker b,
+.panki-pixel #expeditionTracker b {
+  color: #e4c894;
+}
+
+.panki-pixel .resources {
+  filter: none;
+}
+
+.panki-pixel .resources .meter {
+  clip-path: polygon(0 30%, 7% 30%, 7% 17%, 17% 17%, 17% 7%, 30% 7%, 30% 0, 70% 0, 70% 7%, 83% 7%, 83% 17%, 93% 17%, 93% 30%, 100% 30%, 100% 70%, 93% 70%, 93% 83%, 83% 83%, 83% 93%, 70% 93%, 70% 100%, 30% 100%, 30% 93%, 17% 93%, 17% 83%, 7% 83%, 7% 70%, 0 70%);
+  border-radius: 0;
+  border-color: #6a5f51;
+  background: #1b191e;
+  box-shadow: none;
+}
+
+.panki-pixel .resources .meter::after {
+  border-radius: 0;
+  background: linear-gradient(180deg, #eac5ab18 0 24%, transparent 24% 76%, #0c0b0f55 76%);
+}
+
+.panki-pixel .resources .health > div {
+  background: linear-gradient(173deg, #c57967 0 12%, #a2504e 12% 30%, #923b3d 30% 53%, #752b32 53% 76%, #591f2a 76%);
+}
+
+.panki-pixel .resources .mana > div {
+  background: linear-gradient(173deg, #8ea3ad 0 12%, #557d9b 12% 30%, #3b6288 30% 53%, #2d456a 53% 76%, #25324f 76%);
+}
+
+.panki-pixel .resources .meter span {
+  font-size: clamp(7px, 0.65vw, 9px);
+  text-shadow: 1px 1px #130e11, -1px 0 #130e11;
+}
+
+.panki-pixel .resources .experience,
+.panki-pixel #bossHud > div {
+  border-color: #5c5147;
+  background: #222024;
+}
+
+.panki-pixel #xpFill {
+  background: #ac8751;
+}
+
+.panki-pixel #bossHud i {
+  background: repeating-linear-gradient(90deg, #9c4548 0 12px, #a1504a 12px 13px);
+}
+
+.panki-pixel :is(#skillBar .skill-button, #actionBar button) {
+  color: var(--pixel-text);
+  background: linear-gradient(180deg, #312e2b 0 10%, #252528 10% 86%, #1a191c 86%);
+  border-color: #695d4d;
+  border-radius: 1px;
+  box-shadow: inset 0 1px #a28b665e, inset 0 0 0 2px #1c1a1d, 0 2px #101113;
+}
+
+.panki-pixel #actionBar #attackButton {
+  border-radius: 2px;
+  border-color: #a28b66;
+  background: linear-gradient(180deg, #5b4b35 0 14%, #3d352b 14% 65%, #2a2726 65% 88%, #201e21 88%);
+  box-shadow: inset 0 1px #c7a572, inset 0 0 0 3px #272323, 0 3px #151416;
+}
+
+.panki-pixel #skillBar .skill-button:not(:disabled):is(:hover, :active),
+.panki-pixel #actionBar button:not(:disabled):is(:hover, :active) {
+  border-color: #b29161;
+  background-color: #3b342d;
+  box-shadow: inset 0 0 0 2px #5d4c36, 0 2px #141214;
+}
+
+.panki-pixel #skillBar .skill-icon,
+.panki-pixel #actionBar button > span {
+  text-shadow: none;
+}
+
+.panki-pixel #skillBar .skill-button .cooldown {
+  background-color: #141316e0;
+  color: #d1b88e;
+}
+
+.panki-pixel #skillBar .skill-button small,
+.panki-pixel #actionBar button > small {
+  color: #e6d7bd;
+  font-weight: 600;
+  text-shadow: 1px 1px #0c0d0f;
+}
+
+.panki-pixel #skillBar .skill-button small {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.panki-pixel #bottomline {
+  text-shadow: 1px 1px #0d0d0f;
+}
+
+.panki-pixel #goldText {
+  color: #d8b575;
+}
+
+.panki-pixel #overlay {
+  background-color: #0b0c0ed6;
+}
+
+.panki-pixel :is(#dialog, #inspectorCard) {
+  color: var(--pixel-text);
+  background: var(--pixel-slate);
+  border: 1px solid #8c795b;
+  border-radius: 0;
+  box-shadow: 0 0 0 2px #171619, 0 0 0 4px #4a4239, 0 8px 0 #0e0e10a0;
+}
+
+.panki-pixel :is(#dialog, #inspectorCard) > header {
+  background: #2d2a28;
+  border-bottom: 2px solid #564b3d;
+  box-shadow: inset 0 1px #aa94685c;
+}
+
+.panki-pixel #dialog h1,
+.panki-pixel #inspectTitle {
+  color: #f0d8ae;
+  text-shadow: 2px 2px #1b1718;
+}
+
+.panki-pixel :is(#dialogEyebrow, .intro, .desc, .muted) {
+  color: var(--pixel-muted);
+}
+
+.panki-pixel :is(#dialogBody, #inspectBody) button {
+  background: var(--pixel-panel);
+  border-color: #5f5344;
+  box-shadow: inset 0 1px #7766537a;
+}
+
+.panki-pixel :is(#dialogBody, #inspectBody) button:not(:disabled):is(:hover, :active) {
+  border-color: #b29466;
+  background-color: #3b3329;
+}
+
+.panki-pixel #dialogBody .bag-slot,
+.panki-pixel #dialogBody .gear-slot {
+  background: #191a1e;
+  border-color: #514940;
+  box-shadow: inset 0 0 0 1px #252426;
+}
+
+.panki-pixel #dialogBody :is(.class-card, .quest-card, .shop-item, .skill-card, .v830-quality, .map-act, .compare-card, .dialogue-scene) {
+  border: 1px solid #574b3e;
+  border-radius: 0;
+  background: #2c2a2a;
+  box-shadow: inset 0 1px #7864545c;
+}
+
+.panki-pixel .v833-item {
+  filter: drop-shadow(0 2px #0b0a0d9c);
+}
+
+.panki-pixel :is(.v833-class, .v833-speaker) {
+  border-radius: 0;
+  border: 1px solid #6d5d49;
+}
+
+.panki-pixel .class-portrait-art {
+  margin-inline: auto;
+  width: min(100%, 112px);
+}
+
+.panki-pixel :is(.v833-tile, #portrait)[style*="/v833/portraits.webp"] {
+  background-image: var(--pixel-portraits, url("/assets/pankigame/v833/portraits.webp")) !important;
+}
+
+.panki-pixel .v833-item[style*="/v833/items.webp"] {
+  background-image: var(--pixel-items, url("/assets/pankigame/v833/items.webp")) !important;
+}
+
+.panki-pixel .v833-item[style*="/v833/smallitems.webp"] {
+  background-image: var(--pixel-smallitems, url("/assets/pankigame/v833/smallitems.webp")) !important;
+}
+
+.panki-pixel #titleScreen {
+  background: #202023;
+}
+
+.panki-pixel #titleScreen::after {
+  background: linear-gradient(90deg, #121214f2, #17161d99 38%, #14131700 75%), linear-gradient(0deg, #121213ba, transparent 45%);
+}
+
+.panki-pixel .title-copy h1 {
+  color: #e7d6b5;
+  letter-spacing: 0.045em;
+  text-shadow: 3px 3px #171619;
+}
+
+.panki-pixel .title-copy p {
+  color: #c6b7a2;
+  text-shadow: 1px 1px #171519;
+}
+
+.panki-pixel #gameStart {
+  color: #f0d5a8;
+  background: linear-gradient(180deg, #6b5439 0 8%, #4b392b 8% 85%, #30261f 85%);
+  border-color: #a88d61;
+  box-shadow: inset 0 0 0 3px #302820, 0 4px #171518;
+}
+
+.panki-pixel #gameStart:hover {
+  border-color: #dcc396;
+  color: #ffead0;
+}
+
+.panki-pixel #gameStart span {
+  color: #d8c4a4;
+}
+
+.panki-pixel .title-save {
+  color: #b29b7c;
+}
+
+@media (pointer: coarse) {
+  .panki-pixel #app :is(#skillBar .skill-button, #actionBar #potionButton, #actionBar #interactButton) {
+    border-radius: 3px;
+  }
+
+  .panki-pixel :is(#skillAimPad, #skillAimKnob, #joystick, #stick) {
+    border-color: #9c8768a8;
+  }
+
+  .panki-pixel #dialogBody,
+  .panki-pixel #inspectBody {
+    overscroll-behavior: contain;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .panki-pixel .resources .meter > div {
+    transition: none;
+  }
+}
