@@ -201,16 +201,16 @@
     const stagger = tookHit ? Math.min(3, actor.hit * 10) : 0;
     const fade = summoned ? .62 : 1;
     const flip = direction.flip;
-    const held = g.s.gear?.[action?.hand || 'mainHand'];
-    const strike = !summoned && action && action.subtype === held?.subtype
-      ? globalThis.PankiPixelGear?.attackPose(action) : null;
     blockShadow(c, x, y, 33, pixel);
 
     let compression = 1;
     let frame;
-    if (strike) {
-      if (strike.row !== null) frame = heroCell('hero',strike.row*4+column);
-      if (!g.reducedMotion) compression = strike.compression;
+    if (action?.kind === 'basic') {
+      frame = standingFrame(column,direction);
+      if (!g.reducedMotion && action.duration > 0) {
+        const impact = action.age/action.duration >= (action.releaseRatio ?? .45);
+        compression = impact ? (action.subtype === 'hammer' ? .91 : .96) : 1;
+      }
     } else if (action) {
       const release = action.releaseRatio ?? .45;
       const phase = action.duration > 0 ? action.age / action.duration : 0;
@@ -230,12 +230,14 @@
       let margin = 0;
       if (!summoned && g.s.gear) {
         const equipped = PankiPixelGear.compose(canvas,frame.sheet,frame.index,g.s.gear,{
-          rear: direction.rear, direction: direction.sheet, actionHand: action?.hand, swing: strike?.swing, ready
+          rear: direction.rear, direction: direction.sheet, actionHand: action?.hand, ready, action
         });
         if (equipped) ({canvas, margin} = equipped);
       }
       if (ready) compression = .97;
-      const lean = (g.reducedMotion ? 0 : strike?.lean || (ready ? 2 : 0)) - stagger;
+      const attacking = action?.kind === 'basic';
+      const forwardLean = attacking ? (action.fired ? 4 : -2) : ready ? 2 : 0;
+      const lean = (g.reducedMotion ? 0 : forwardLean) - stagger;
       paint(c,canvas,x,y,canvas.width*pixel,canvas.height*pixel*compression,
         (size.width/2+margin)*pixel,(size.foot+margin)*pixel*compression,{flip,lean,fade});
     } else standIn(c, x, y, pixel, g.cls?.color);

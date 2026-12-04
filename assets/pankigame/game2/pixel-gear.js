@@ -221,7 +221,7 @@
   const outline = '#242022';
   const wood = '#765643';
   const weaponArt = {
-    sword: (c, palette) => blade(c, palette, 26, 3),
+    sword: (c, palette) => blade(c, palette, 31, 1.5),
     greatsword: (c, palette) => blade(c, palette, 39, 5, -9),
     dagger: (c, palette) => blade(c, palette, 15, 2),
     axe(c, {color, light, trim}) {
@@ -298,6 +298,7 @@
   function drawEquipment(c, item, x, y, radians, scale = 1) {
     const type = equipmentType(item);
     if (!Object.hasOwn(weaponArt, type)) return;
+    if (globalThis.PankiPixelCombat?.weapon(c,item,x,y,radians,scale,paletteFor(item))) return;
     c.save();
     c.translate(Math.round(x), Math.round(y));
     c.rotate(type === 'shield' ? 0 : radians);
@@ -309,7 +310,11 @@
   function thumbnail(canvas, item) {
     const type = equipmentType(item);
     if (!Object.hasOwn(weaponArt,type)) return;
-    const key = type+'/'+dyeKey(item);
+    if (canvas.parentElement?.tagName === 'SPAN') {
+      canvas.parentElement.style.backgroundImage = 'none';
+      canvas.parentElement.style.filter = 'none';
+    }
+    const key = type+'/'+dyeKey(item)+'/'+Boolean(globalThis.PankiPixelCombat?.loaded());
     if (!thumbnails.has(key)) {
       const sprite = makeCanvas(68,68);
       const context = sprite.getContext('2d', {willReadFrequently:true});
@@ -449,41 +454,17 @@
     }
   }
 
-  const heavyStrikes = {
-    greatsword: {raise:[-2.75,-1.68], swing:[-.45,1.2], reach:.59, crouch:.96, tilt:6, wait:0},
-    hammer: {raise:[-1.35,-2.15], swing:[.65,1.15], reach:.36, crouch:.87, tilt:3, wait:.32}
-  };
-
-  function attackPose(action) {
-    if (action?.kind !== 'basic' || !Object.hasOwn(heavyStrikes,action.subtype) || !(action.duration > 0)) return null;
-    const style = heavyStrikes[action.subtype];
-    const release = action.releaseRatio ?? .45;
-    const age = Math.max(0,Math.min(1,action.age/action.duration));
-    const interpolate = ([start,end], progress) => Math.round((start+(end-start)*progress)*6)/6;
-    if (age < release) {
-      const progress = age/release;
-      if (progress < style.wait) return {row:null, compression:1, lean:0};
-      return {row:2, swing:interpolate(style.raise,progress), compression:1+.025*progress,
-        lean:-Math.round(2*progress)};
-    }
-    const recovery = Math.min(1,(age-release)/Math.max(.01,1-release));
-    if (recovery >= .88) return {row:null, compression:1, lean:0};
-    const arc = Math.min(1,recovery/style.reach);
-    return {row:3, swing:interpolate(style.swing,arc), compression:style.crouch+(1-style.crouch)*recovery,
-      lean:Math.round(style.tilt*(1-recovery))};
-  }
-
-  function compose(frame, sheet, index, gear, {rear, actionHand, direction, swing, ready = false}) {
+  function compose(frame, sheet, index, gear, {rear, actionHand, direction, swing, ready = false, action}) {
     const primary = gear.mainHand;
     const secondary = gear.offHand;
-    const baked = primary?.id === 'starter' && primary.subtype === starterTypes[index % 4] &&
+    const baked = !globalThis.PankiPixelCombat && primary?.id === 'starter' && primary.subtype === starterTypes[index % 4] &&
       dyeKey(primary) === 'iron/0/0/' && actionHand !== 'offHand' && !ready;
     const worn = wornSlots.some(slot => gear[slot] && gear[slot].id !== 'starter-armor');
     if (baked && !secondary && !worn) return null;
     let frames = composites.get(frame);
     if (!frames) { frames = new Map(); composites.set(frame, frames); }
     const equipment = [primary, secondary, ...wornSlots.map(slot => gear[slot])];
-    const key = JSON.stringify([rear, actionHand, direction, swing, ready,
+    const key = JSON.stringify([rear, actionHand, direction, swing, ready, Boolean(globalThis.PankiPixelCombat?.loaded()), action?.kind, action?.subtype, action?.duration>0 ? Math.floor(action.age/action.duration*12) : -1,
       ...equipment.map(item => item ? [item.id,item.slot,item.subtype,dyeKey(item),lookIndex(item.look?.style)] : null)]);
     if (frames.has(key)) return frames.get(key);
     const guide = guideFor(sheet, index);
@@ -495,20 +476,49 @@
     const canvas = makeCanvas(frame.width + margin * 2, frame.height + margin * 2);
     const c = canvas.getContext('2d', {willReadFrequently: true});
     c.translate(margin, margin);
-    if (rear && !swapped) drawEquipment(c, secondary, opposite, y+2, Math.PI - forward, .85);
     const body = baked ? frame : bareFrame(frame, guide);
     c.drawImage(body, 0, 0);
     if (worn) drawWorn(c, gear, guide, frame, rear, direction);
-    if (!baked) {
+    const rig = globalThis.PankiPixelCombat;
+    const articulate = rig && (ready || action?.kind === 'basic');
+    if (articulate) {
       const item = swapped ? secondary : primary;
-      const ranged = item?.subtype === 'bow' || item?.subtype === 'crossbow';
-      const heading = swing ?? (ready ? (ranged ? -.12 : -.65) : (ranged ? (headOn ? (rear ? -.48 : .48) : 0) : forward));
-      drawEquipment(c, item, x, y, heading, column === 2 && attacking && item?.subtype === 'bow' ? 1.05 : 1);
-      // Restore the hand over the handle so the weapon remains inside the grip.
-      const hand = 4;
-      c.drawImage(body, x-2,y-2,hand,hand, x-2,y-2,hand,hand);
+      const type = item?.subtype || 'unarmed';
+      const side = headOn ? (x < guide.headX ? -1 : 1) : 1;
+      const plan = rig.pose(type,action,ready,headOn,side);
+      const shoulder = {x:guide.headX+side*7,y:guide.headY+18};
+      const otherShoulder = {x:guide.headX-side*7,y:guide.headY+18};
+      const main = {x:guide.headX+plan.dx,y:guide.headY+18+plan.dy};
+      const off = plan.twoHand ? {x:main.x-Math.cos(plan.angle)*5,y:main.y-Math.sin(plan.angle)*5}
+        : {x:guide.headX-side*12,y:guide.headY+32};
+      if (type === 'bow') {
+        off.x = main.x-side*(plan.stage === 1 ? 17 : plan.stage === 2 ? 4 : 10);
+        off.y = main.y;
+      } else if (type === 'crossbow') {
+        off.x = main.x+side*9;
+        off.y = main.y+3;
+      }
+      // Restore only the torso and redraw both arms for this frame.
+      c.clearRect(guide.headX-25,guide.headY+15,50,26);
+      const torsoX=guide.headX-7;
+      c.drawImage(body,torsoX,guide.headY+14,14,29,torsoX,guide.headY+14,14,29);
+      if (worn) drawWorn(c,gear,guide,frame,rear,direction);
+      const sleeve=gear.armor?paletteFor(gear.armor).color:null;
+      const glove=gear.gloves?paletteFor(gear.gloves).color:null;
+      rig.limb(c,otherShoulder,off,column,sleeve,rear);
+      if (!plan.twoHand) drawEquipment(c,swapped?primary:secondary,off.x,off.y,headOn?Math.PI*.7:1.1,.85);
+      rig.limb(c,shoulder,main,column,sleeve,rear);
+      drawEquipment(c,item,main.x,main.y,plan.angle,1);
+      rig.hand(c,off,column,glove);rig.hand(c,main,column,glove);
+    } else {
+      if (!baked) {
+        const item=swapped?secondary:primary;
+        const ranged=item?.subtype==='bow'||item?.subtype==='crossbow';
+        drawEquipment(c,item,x,y,ranged?0:forward,1);
+        c.drawImage(body,x-2,y-2,4,4,x-2,y-2,4,4);
+      }
+      drawEquipment(c,swapped?primary:secondary,opposite,y+2,1.12,.85);
     }
-    if (!rear || swapped) drawEquipment(c, swapped ? primary : secondary, opposite, y+2, attacking ? Math.PI-forward : 1.12, .85);
     const raster = c.getImageData(0, 0, canvas.width, canvas.height);
     for (let i = 3; i < raster.data.length; i += 4) raster.data[i] = raster.data[i] >= 128 ? 255 : 0;
     c.putImageData(raster, 0, 0);
@@ -518,6 +528,6 @@
     return result;
   }
 
-  globalThis.PankiPixelGear = {compose, attackPose};
+  globalThis.PankiPixelGear = {compose};
   RPGRenderer.prototype.weaponThumbnail = thumbnail;
 })();

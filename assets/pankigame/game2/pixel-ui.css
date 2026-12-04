@@ -276,6 +276,24 @@ html.game2-loading #app {
   filter: drop-shadow(0 2px #0b0a0d9c);
 }
 
+.panki-pixel :is(.bag-slot, .gear-slot):has(:is(.weapon-item-art, .gear-weapon-art)) .v833-item,
+.panki-pixel #inspectBody:has(.inspector-weapon-art) > .v833-item {
+  display: none;
+}
+
+.panki-pixel .bag-slot > span:has(.weapon-item-art) {
+  display: block !important;
+  visibility: visible;
+  background: none !important;
+  font-size: 0;
+}
+
+.panki-pixel :is(.weapon-item-art, .gear-weapon-art, .inspector-weapon-art) {
+  image-rendering: pixelated;
+  background: transparent;
+  filter: none;
+}
+
 .panki-pixel :is(.v833-class, .v833-speaker) {
   border-radius: 0;
   border: 1px solid #6d5d49;
