@@ -134,43 +134,6 @@
     return {x, y, tx, ty, bx, by, column, attacking, forward, headX, headY};
   }
 
-  function removeDetachedPixels({data, width, height}, grip) {
-    const seen = new Uint8Array(width * height);
-    const queue = new Int16Array(seen.length);
-    let silhouette = [];
-    const components = [];
-    for (let start = 0; start < seen.length; start++) {
-      if (seen[start] || data[start * 4 + 3] < 128) continue;
-      let count = 1;
-      let holdsWeapon = false;
-      queue[0] = start;
-      seen[start] = 1;
-      for (let step = 0; step < count; step++) {
-        const point = queue[step];
-        const x = point % width, y = Math.floor(point / width);
-        if (Math.abs(x-grip.x) <= 2 && Math.abs(y-grip.y) <= 2) holdsWeapon = true;
-        for (let ny = Math.max(0,y-1); ny <= Math.min(height-1,y+1); ny++) {
-          for (let nx = Math.max(0,x-1); nx <= Math.min(width-1,x+1); nx++) {
-            const next = nx + ny * width;
-            if (seen[next] || data[next * 4 + 3] < 128) continue;
-            seen[next] = 1;
-            queue[count++] = next;
-          }
-        }
-      }
-      const points = queue.slice(0, count);
-      if (points.length > silhouette.length) silhouette = points;
-      components.push({points, holdsWeapon});
-    }
-    for (const {points, holdsWeapon} of components) {
-      if (points === silhouette) continue;
-      for (const point of points) {
-        const atGrip = holdsWeapon && Math.abs(point % width-grip.x) <= 2 && Math.abs(Math.floor(point/width)-grip.y) <= 2;
-        if (!atGrip) data[point * 4 + 3] = 0;
-      }
-    }
-  }
-
   function bareFrame(frame, guide) {
     if (bases.has(frame)) return bases.get(frame);
     const canvas = makeCanvas(frame.width, frame.height);
@@ -201,9 +164,11 @@
         const width = column === 0 ? 6.2 - travel * 1.5 : 3.2;
         remove = distanceToTip < width;
       }
-      if (remove) source.data[offset + 3] = 0;
+      const torso = Math.abs(px-guide.headX) <= 18 && py >= guide.headY-2 && py <= frame.height-3;
+      const cape = Math.abs(px-guide.headX) <= 28 && py >= guide.headY+10 && py <= frame.height-13;
+      if (remove && !torso && !cape) source.data[offset + 3] = 0;
     }
-    removeDetachedPixels(source, guide);
+
     context.putImageData(source, 0, 0);
     bases.set(frame, canvas);
     return canvas;
@@ -479,46 +444,15 @@
     const body = baked ? frame : bareFrame(frame, guide);
     c.drawImage(body, 0, 0);
     if (worn) drawWorn(c, gear, guide, frame, rear, direction);
-    const rig = globalThis.PankiPixelCombat;
-    const articulate = rig && (ready || action?.kind === 'basic');
-    if (articulate) {
-      const item = swapped ? secondary : primary;
-      const type = item?.subtype || 'unarmed';
-      const side = headOn ? (x < guide.headX ? -1 : 1) : 1;
-      const plan = rig.pose(type,action,ready,headOn,side);
-      const shoulder = {x:guide.headX+side*7,y:guide.headY+18};
-      const otherShoulder = {x:guide.headX-side*7,y:guide.headY+18};
-      const main = {x:guide.headX+plan.dx,y:guide.headY+18+plan.dy};
-      const off = plan.twoHand ? {x:main.x-Math.cos(plan.angle)*5,y:main.y-Math.sin(plan.angle)*5}
-        : {x:guide.headX-side*12,y:guide.headY+32};
-      if (type === 'bow') {
-        off.x = main.x-side*(plan.stage === 1 ? 17 : plan.stage === 2 ? 4 : 10);
-        off.y = main.y;
-      } else if (type === 'crossbow') {
-        off.x = main.x+side*9;
-        off.y = main.y+3;
-      }
-      // Restore only the torso and redraw both arms for this frame.
-      c.clearRect(guide.headX-25,guide.headY+15,50,26);
-      const torsoX=guide.headX-7;
-      c.drawImage(body,torsoX,guide.headY+14,14,29,torsoX,guide.headY+14,14,29);
-      if (worn) drawWorn(c,gear,guide,frame,rear,direction);
-      const sleeve=gear.armor?paletteFor(gear.armor).color:null;
-      const glove=gear.gloves?paletteFor(gear.gloves).color:null;
-      rig.limb(c,otherShoulder,off,column,sleeve,rear);
-      if (!plan.twoHand) drawEquipment(c,swapped?primary:secondary,off.x,off.y,headOn?Math.PI*.7:1.1,.85);
-      rig.limb(c,shoulder,main,column,sleeve,rear);
-      drawEquipment(c,item,main.x,main.y,plan.angle,1);
-      rig.hand(c,off,column,glove);rig.hand(c,main,column,glove);
-    } else {
-      if (!baked) {
-        const item=swapped?secondary:primary;
-        const ranged=item?.subtype==='bow'||item?.subtype==='crossbow';
-        drawEquipment(c,item,x,y,ranged?0:forward,1);
-        c.drawImage(body,x-2,y-2,4,4,x-2,y-2,4,4);
-      }
-      drawEquipment(c,swapped?primary:secondary,opposite,y+2,1.12,.85);
+    if (!baked) {
+      const item=swapped?secondary:primary;
+      const ranged=item?.subtype==='bow'||item?.subtype==='crossbow';
+      const side=x<guide.headX?-1:1;
+      const heading=ready?(ranged?0:headOn && side<0?Math.PI+.65:-.65):(ranged?0:forward);
+      drawEquipment(c,item,x,y,heading,1);
+      c.drawImage(body,x-2,y-2,4,4,x-2,y-2,4,4);
     }
+    drawEquipment(c,swapped?primary:secondary,opposite,y+2,1.12,.85);
     const raster = c.getImageData(0, 0, canvas.width, canvas.height);
     for (let i = 3; i < raster.data.length; i += 4) raster.data[i] = raster.data[i] >= 128 ? 255 : 0;
     c.putImageData(raster, 0, 0);
@@ -528,6 +462,6 @@
     return result;
   }
 
-  globalThis.PankiPixelGear = {compose};
+  globalThis.PankiPixelGear = {compose, held:drawEquipment};
   RPGRenderer.prototype.weaponThumbnail = thumbnail;
 })();
