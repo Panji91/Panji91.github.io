@@ -48,7 +48,8 @@
   const uv = ([x,y]) => [x/1536,y/1024];
   const point = (map,p) => RPGMapRegistration.point(map,uv(p));
   const images = new Map();
-  for (const art of [town,forest]) {
+  const mapImage = art => {
+    if (images.has(art)) return images.get(art);
     const image = new Image();
     images.set(art,image);
     image.onload = () => {
@@ -56,7 +57,9 @@
       if (g && artFor(g.world.map)===art) g.renderer.ground=null;
     };
     image.src = root + art.image + '.webp';
-  }
+    return image;
+  };
+  if (!globalThis.Game2Boot) [town, forest].forEach(mapImage);
 
   const originalGates = RPGMapRegistration.gates;
   const originalRoute = RPGMapRegistration.route;
@@ -135,7 +138,7 @@
     if (!art) return originalGround.call(this,g);
     this.activeGame=g;
     if(this.registeredGround){this.registeredGround.width=1;this.registeredGround.height=1;}
-    const image=images.get(art),canvas=document.createElement('canvas'),pose=RPGMapRegistration.pose(w.map);
+    const image=mapImage(art),canvas=document.createElement('canvas'),pose=RPGMapRegistration.pose(w.map);
     canvas.width=image.naturalWidth||1536;
     canvas.height=image.naturalHeight||1024;
     const c=canvas.getContext('2d');

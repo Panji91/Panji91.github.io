@@ -7,7 +7,7 @@
     'shield','armor','helmet','gloves','boots','ring'];
   const extraCells=['necklace','charm','potion','gold'];
   const effects=new Image();
-  effects.src=root+'effects.webp';
+  if(!globalThis.Game2Boot)effects.src=root+'effects.webp';
 
   function styleCell(element,file,index,cols,rows) {
     element.style.backgroundImage='url("'+root+file+'.webp")';

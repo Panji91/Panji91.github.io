@@ -8,7 +8,7 @@
   const size = {width: 88, height: 80, foot: 75};
   const assets = {};
   const heroTravel = new WeakMap();
-  for (const [key, file] of Object.entries({hero: 'heroes.png', walk: 'hero-walk.png', front: 'walk-front.png', rear: 'walk-rear.png',
+  for (const [key, file] of Object.entries({hero: 'heroes.png', idle: 'hero-idle.png', walk: 'hero-walk.png', front: 'walk-front.png', rear: 'walk-rear.png',
     side: 'walk-side.png', enemy: 'encounters.png', people: 'townsfolk.png',
     bosses: 'boss-poses.png', creatures: 'creature-poses.png'})) {
     const image = new Image();
@@ -135,6 +135,7 @@
     {sheet:'side',flip:true,rear:false}, {sheet:'diagonal',flip:true,rear:true},
     {sheet:'rear',flip:false,rear:true}, {sheet:'diagonal',flip:false,rear:true}
   ];
+  const IDLE_ROWS = {side: 0, front: 1, rear: 2, diagonal: 3};
   const sector = (x,y) => (Math.round(Math.atan2(y,x)/(Math.PI/4))+8)%8;
 
   function travel(actor, world, aimX, aimY) {
@@ -152,15 +153,21 @@
     return state;
   }
 
-  function heroFrames(column, path, phase, moving) {
+  function standingFrame(column, path) {
+    const row = IDLE_ROWS[path.sheet];
+    const stand = path.sheet === 'diagonal' && path.rear
+      ? null : cell(assets.idle,row*4+column);
+    return stand || cell(assets.hero,(path.rear ? 4 : 0)+column);
+  }
+
+  function walkingFrame(column, path, phase) {
     if(path.sheet === 'diagonal') {
-      if (!moving) return {frame:cell(assets.hero,(path.rear ? 4 : 0)+column),compression:1};
       const key = (path.rear ? 8 : 0)+Math.floor(phase/2)*4+column;
       const frame = cell(assets.walk,key);
       // The two passing poses keep the supporting foot at the same baseline.
       return {frame,compression:phase%2 ? .975 : 1};
     }
-    const frame = cell(assets[path.sheet], (moving ? phase : 1)*4+column);
+    const frame = cell(assets[path.sheet], phase*4+column);
     return {frame,compression:1};
   }
 
@@ -189,23 +196,24 @@
         {lean: -stagger, fade}, 81)) return;
     }
     let compression = 1;
-    let frame = cell(assets.hero, (direction.rear ? 4 : 0) + column);
+    let frame;
     if (action) {
       const release = action.releaseRatio ?? .45;
       const phase = action.duration > 0 ? action.age / action.duration : 0;
-      if (phase < release) frame = cell(assets.hero, 8 + column) || frame;
-      else if (phase < .94) frame = cell(assets.hero, 12 + column) || frame;
-    } else {
+      if (phase < release) frame = cell(assets.hero, 8 + column);
+      else if (phase < .94) frame = cell(assets.hero, 12 + column);
+    } else if (movement.moving) {
       const phase = Math.floor(movement.length / [16,15,17,18][column]) % 4;
-      const stride = heroFrames(column,direction,phase,movement.moving);
-      frame = stride.frame || frame;
-      compression = stride.compression;
+      const stride = walkingFrame(column,direction,phase);
+      if (stride.frame) {
+        frame = stride.frame;
+        compression = stride.compression;
+      }
     }
+    frame ||= standingFrame(column,direction);
     if (frame) {
       paint(c,frame,x,y,size.width*pixel,size.height*pixel*compression,
         size.width*pixel/2,size.foot*pixel*compression,{flip,lean:-stagger,fade});
-    } else if (!summoned && drawLegacy(c, Panki800.preparePaintedPlayer834?.({}, g, actor, g.time), view, {}, 81)) {
-      return;
     } else standIn(c, x, y, pixel, g.cls?.color);
   }
 
@@ -242,7 +250,7 @@
     if (actor.riftArt !== undefined &&
       drawLegacy(c,Panki800.paintedMonster834?.(g,actor,g.time),view,{flip:pose.flip},91)) return;
     if (frame) motion.draw(c,frame,x,y,spriteScale,{flip:pose.flip,pose,authored});
-    else if (!drawLegacy(c,Panki800.paintedMonster834?.(g,actor,g.time),view)) standIn(c,x,y,spriteScale,actor.tint);
+    else standIn(c,x,y,spriteScale,actor.tint);
   }
 
   const people = {
@@ -256,9 +264,7 @@
     const index = people[actor.type] ?? (actor.name?.includes('기록') ? 5 : 11);
     const frame = cell(assets.people, index);
     if (frame) drawAtlas(c, frame, x, y, scale, {});
-    else if (!drawLegacy(c, Panki800.paintedNpc834?.(actor), view, {}, 82)) {
-      standIn(c, x, y, scale, palette.leather);
-    }
+    else standIn(c, x, y, scale, palette.leather);
   }
 
   function prop(c, key, actor, view, g) {
@@ -304,7 +310,7 @@
     if (frame) {
       const lift = actor.moving && !g.reducedMotion ? Math.round(Math.sin(g.time * 12)) : 0;
       drawAtlas(c, frame, x, y + lift, view.zoom * .86, {flip: actor.faceX < 0});
-    } else if (!drawLegacy(c, Panki800.paintedPet834?.(g, actor, g.time), view, {}, 40)) {
+    } else {
       c.fillStyle = palette.leather; c.fillRect(x-4,y-5,9,4);
       c.fillStyle = palette.skin; c.fillRect(x+2,y-6,4,3);
     }
@@ -324,13 +330,21 @@
   }
 
   const game = ArtisanGame.prototype;
-  const previousPortrait = game.characterPortrait;
   game.characterPortrait = function(card, id) {
-    const frame = cell(assets.hero, jobs.indexOf(id));
-    if (!frame) return previousPortrait.call(this, card, id);
     const canvas = this.el('canvas', 'class-portrait-art portrait831');
     canvas.width = 88; canvas.height = 80;
-    canvas.getContext('2d').drawImage(frame, 0, 0);
+    const context = canvas.getContext('2d');
+    const draw = () => {
+      const frame = cell(assets.hero, jobs.indexOf(id));
+      if (frame) {
+        context.clearRect(0, 0, canvas.width, canvas.height);
+        context.drawImage(frame, 0, 0);
+      } else {
+        standIn(context, size.width / 2, size.foot, 2);
+      }
+    };
+    draw();
+    if (!assets.hero.complete) assets.hero.addEventListener('load', draw, {once: true});
     card.prepend(canvas);
   };
   const previousHud = game.updateHud;
@@ -348,10 +362,7 @@
     return result;
   };
   assets.hero.addEventListener('load', () => {
-    const instance = window.game;
-    if (!instance) return;
-    instance.updateHud();
-    if (instance.panel === 'classes') instance.openClasses();
+    window.game?.updateHud();
   });
 
   function bossPortrait(canvas, g) {

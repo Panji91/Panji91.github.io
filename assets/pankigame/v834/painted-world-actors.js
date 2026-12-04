@@ -5,7 +5,7 @@
   const itemTypes=['sword','greatsword','axe','hammer','dagger','claw','bow','crossbow','staff','wand',
     'shield','armor','helmet','gloves','boots','ring','necklace','charm','potion','gold'];
   const image=url=>{const img=new Image();img.src=url;return img;};
-  const people=image('/assets/pankigame/v834/npcs-painted.webp');
+  const people=globalThis.Game2Boot?null:image('/assets/pankigame/v834/npcs-painted.webp');
   const items=image('/assets/pankigame/v833/items.webp');
   const specials=image('/assets/pankigame/v833/smallitems.webp');
   const cached=new WeakMap();
@@ -50,6 +50,7 @@
     return sprite(frame.canvas,e,scale,flip,132);
   };
   V.paintedNpc834=n=>{
+    if(!people)return null;
     const role=npcRows.indexOf(n.type);
     const canvas=cell(people,role<0?4:role,3,3);
     return sprite(canvas,n,.74,false,135);

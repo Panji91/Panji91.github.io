@@ -4,76 +4,76 @@
 {% endcapture %}
 {% capture routeHead %}<head>
 <meta http-equiv="Content-Security-Policy" content="connect-src 'self'; form-action 'self'">
-<script>
-const Game2Storage = Object.freeze({
-  getItem(key) { return window.localStorage.getItem('game2:' + key); },
-  setItem(key, value) { return window.localStorage.setItem('game2:' + key, value); }
-});
-</script>
+<link rel="stylesheet" href="/assets/pankigame/game2/pixel-ui.css">
+<script src="/assets/pankigame/game2/pixel-boot.js"></script>
 {% endcapture %}
-{% capture titleAsset %}'/assets/pankigame/game2/title.webp'{% endcapture %}
+{% capture assetStart %}<script>const RPG_ASSET_URIS={% endcapture %}
+{% capture assetEnd %};</script><script>'use strict';
+const RPG_DATA={% endcapture %}
+{% capture gameStart %}<script>'use strict';
+const RPG_DATA={% endcapture %}
+{% capture constructorFrame %}requestAnimationFrame(t=>this.frame(t)){% endcapture %}
+{% capture deferredFrame %}Game2Boot.schedule(t=>this.frame(t)){% endcapture %}
+{% capture oldCoreAtlasLoads %}this.atlas.src=RPG_ASSET_URIS["terrain-atlas.png"];this.heroes=new Image();this.heroes.src=RPG_ASSET_URIS["heroes.png"];this.monsters=new Image();this.monsters.src=RPG_ASSET_URIS["monsters.png"];this.props=new Image();this.props.src=RPG_ASSET_URIS["props.png"];{% endcapture %}
+{% capture dormantCoreAtlases %}this.heroes=new Image();this.monsters=new Image();this.props=new Image();{% endcapture %}
+{% capture oldGroundPreload %}if(window.game){const g=window.game;g.renderer.gothicImage('props',0);g.renderer.gothicImage(g.town?'towns':'regions',g.s.act);}{% endcapture %}
+{% capture oldGripPreload %}if(window.game){window.game.renderer.gripImage(window.game.s.classId,'locomotion');window.game.renderer.gripImage(window.game.s.classId,'attacks');}{% endcapture %}
 {% capture oldMoveMarker %}if(g.world.target){c.strokeStyle='#e7ca8399';c.lineWidth=1.5;c.beginPath();c.ellipse(g.world.target.x,g.world.target.y,12,7,0,0,7);c.stroke();c.beginPath();c.moveTo(g.world.target.x-18,g.world.target.y);c.lineTo(g.world.target.x+18,g.world.target.y);c.stroke()}{% endcapture %}
+{% capture oldConstructorMenu %}if(!this.hasSave)this.openClasses();else this.toast('여정에 돌아왔습니다. 마을에서 안전하게 시작합니다.');{% endcapture %}
+{% capture oldRosterMenu %}if(!g.hasSave)g.openClasses();{% endcapture %}
+{% capture oldTitleInit %}$('navDrawer').append(button);g.showTitle();{% endcapture %}
+{% capture deferredTitleInit %}$('navDrawer').append(button);{% endcapture %}
+{% capture oldHudGuard %}if(!this.renderer.gothicBareFrame||!this.world)return;{% endcapture %}
+{% capture pixelHudGuard %}if(Game2Boot||!this.renderer.gothicBareFrame||!this.world)return;{% endcapture %}
 {% assign offlineGame = legacy | split: cloudStart | first %}
+{% assign markup = offlineGame | split: assetStart | first %}
+{% assign engine = offlineGame | split: assetEnd | last %}
+{% assign engine = engine | replace_first: oldCoreAtlasLoads, dormantCoreAtlases | remove: oldMoveMarker | remove: oldGroundPreload | remove: oldGripPreload %}
+{% assign engine = engine | remove_first: oldConstructorMenu | remove_first: oldRosterMenu | replace_first: oldTitleInit, deferredTitleInit | replace_first: oldHudGuard, pixelHudGuard %}
+{% assign engine = engine | replace: 'localStorage.', 'Game2Storage.' | replace_first: constructorFrame, deferredFrame %}
 {% capture modules %}
 <link rel="stylesheet" href="/assets/pankigame/v830/theme.css?edge=2">
 <link rel="stylesheet" href="/assets/pankigame/v833/art.css">
 <script src="/assets/pankigame/v800/mesh.js"></script>
-<script src="/assets/pankigame/v842/world-base.js"></script>
 <script src="/assets/pankigame/v810/actors.js"></script>
-<script src="/assets/pankigame/v834/software.js"></script>
-<script src="/assets/pankigame/v842/renderer.js"></script>
-<script src="/assets/pankigame/v830/art.js"></script>
-<script src="/assets/pankigame/v810/detail.js"></script>
-<script src="/assets/pankigame/v834/finish.js"></script>
-<script src="/assets/pankigame/v820/materials.js"></script>
 <script src="/assets/pankigame/v833/combat-art.js"></script>
 <script src="/assets/pankigame/v834/hero.js"></script>
 <script src="/assets/pankigame/v834/rig.js"></script>
 <script src="/assets/pankigame/v831/combat.js"></script>
-<script src="/assets/pankigame/v830/effects.js"></script>
-<script src="/assets/pankigame/v830/ui.js"></script>
-<script src="/assets/pankigame/v831/painted.js"></script>
 <script>
-Panki800.presentation831 = '3d';
-Panki800.mode = 'auto';
-Panki800.setMode = mode => {
-  Panki800.mode = mode;
-  try { Game2Storage.setItem('panki800-quality', mode); } catch {}
-};
+Object.assign(Panki800,{presentation831:'3d',mode:'auto'});
 </script>
 <script src="/assets/pankigame/v832/maps.js"></script>
 <script src="/assets/pankigame/v832/attacks.js"></script>
-<script src="/assets/pankigame/v842/world-registered.js"></script>
-<script src="/assets/pankigame/v842/regions.js"></script>
-<script src="/assets/pankigame/v833/loot.js"></script>
 <script src="/assets/pankigame/v833/art.js"></script>
 <script src="/assets/pankigame/v835/hero-direction-guides.js"></script>
 <script src="/assets/pankigame/v836/hero-action-guides.js"></script>
 <script src="/assets/pankigame/v843/painted-player.js"></script>
 <script src="/assets/pankigame/v837/skill-profiles.js"></script>
-<script src="/assets/pankigame/v840/skill-presentation.js"></script>
-<script src="/assets/pankigame/v841/skill-sprites.js"></script>
 <script src="/assets/pankigame/v842/skill-visuals.js"></script>
 <script src="/assets/pankigame/v839/skill-audio.js"></script>
 <script src="/assets/pankigame/v834/painted-world-actors.js"></script>
-<script src="/assets/pankigame/v843/world-art.js"></script>
 <script src="/assets/pankigame/v842/combat-art.js"></script>
 <script src="/assets/pankigame/v843/portal-alignment.js"></script>
 <script>
 Panki800.version = '8.43';
-Panki800.graphicsReady838 = true;
 window.addEventListener('pagehide', () => {
   const current = window.game;
   if (current?.hasSave && current.s?.characterId) current.save();
 });
 </script>
-<link rel="stylesheet" href="/assets/pankigame/game2/pixel-ui.css">
 <script src="/assets/pankigame/game2/pixel-ui.js"></script>
 <script src="/assets/pankigame/game2/pixel-world.js"></script>
 <script src="/assets/pankigame/game2/game2-monster-motion.js"></script>
 <script src="/assets/pankigame/game2/pixel-sprites.js"></script>
 <script src="/assets/pankigame/game2/pixel-effects.js"></script>
 <script src="/assets/pankigame/game2/pixel-renderer.js"></script>
+<script src="/assets/pankigame/game2/pixel-dialogs.js"></script>
+<script>
+window.game.showTitle();
+Game2Boot.start();
+</script>
 </body></html>
 {% endcapture %}
-{{ offlineGame | remove: oldMoveMarker | replace: 'localStorage.', 'Game2Storage.' | replace_first: '<head>', routeHead | replace: 'RPG_ASSET_URIS["title-v600.png"]', titleAsset | append: modules }}
+{{ markup | replace_first: '<head>', routeHead }}
+{{ gameStart }}{{ engine | append: modules }}

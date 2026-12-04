@@ -1,7 +1,7 @@
 'use strict';
 (() => {
   const V=Panki800, atlas=new Image(), frames=new Map(), hits=new WeakMap();
-  atlas.src='/assets/pankigame/v842/combat-art.webp';
+  if(!globalThis.Game2Boot)atlas.src='/assets/pankigame/v842/combat-art.webp';
   const tileSize=256, TAU=Math.PI*2;
   const ready=()=>atlas.complete&&atlas.naturalWidth===tileSize*4;
   const clamp=(n,a=0,b=1)=>Math.max(a,Math.min(b,n));

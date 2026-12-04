@@ -2,6 +2,38 @@
 (() => {
   const V=Panki800;
   const profiles=RPGSkillVisualProfiles;
+  const signatures=f=>f.signature||f.spell||f.skill;
+  // Keep projectile impacts tied to the original spell even after the cast is over.
+  const areaHit=ArtisanGame.prototype.projectileArea;
+  ArtisanGame.prototype.projectileArea=function(b,e){
+    const result=areaHit.call(this,b,e),signature=signatures(b);
+    if(!b.enemy&&signature)RPGCombatVFX.emit(this,'impact837',b.x,b.y,b.aoe,b.color,.36,{signature,angle:Math.atan2(b.vy,b.vx)});
+    return result;
+  };
+
+  const auraVariants=new WeakMap();
+  const updateWeaponAction=ArtisanGame.prototype.updateWeaponAction;
+  ArtisanGame.prototype.updateWeaponAction=function(dt){
+    const w=this.world,action=w.player.weaponAction;
+    const count=w.zones.length, fxCount=w.fx.length;
+    const hadReleased=action?.fired;
+    const result=updateWeaponAction.call(this,dt);
+    if(action?.kind==='cast'&&action.aim&&this.world===w){
+      if(!hadReleased&&action.fired&&this.cooldowns?.[action.index]>0&&['guard','immortal'].includes(action.spell)){
+        auraVariants.set(this,action.spell);
+      }
+      const angle=Math.atan2(action.aim.y,action.aim.x);
+      for(let i=count;i<w.zones.length;i++)w.zones[i].angle=angle;
+      for(let i=fxCount;i<w.fx.length;i++){
+        const f=w.fx[i];
+        if(f.kind==='vfxCast'&&signatures(f)===action.spell)f.angle=angle;
+      }
+    }
+    return result;
+  };
+
+  if(globalThis.Game2Boot)return;
+
   const atlas=new Image();
   atlas.src='/assets/pankigame/v837/skill-materials.webp';
   const palette={
@@ -40,7 +72,6 @@
   const clamp=(n,a=0,b=1)=>V.clamp(n,a,b);
   const sample=i=>{const n=Math.sin(i*43.125+5.378)*19705.432;return n-Math.floor(n);};
   const point=(x,y,a,d,z)=>[x+Math.cos(a)*d,y+Math.sin(a)*d,z];
-  const signatures=f=>f.signature||f.spell||f.skill;
   const profileOf=f=>profiles[signatures(f)]||(f.kind==='slash'||f.kind==='vfxSlash'?shortStroke:fleck);
 
   const meshInk=m=>({
@@ -639,35 +670,6 @@
       paint(mat,[a.x,a.y,14],33,.04,.36);
       present(scene.ctx,project,scene.r.zoom,data,g.time,limit,g.reducedMotion);
     }
-  };
-
-  // Keep projectile impacts tied to the original spell even after the cast is over.
-  const areaHit=ArtisanGame.prototype.projectileArea;
-  ArtisanGame.prototype.projectileArea=function(b,e){
-    const result=areaHit.call(this,b,e),signature=signatures(b);
-    if(!b.enemy&&signature)RPGCombatVFX.emit(this,'impact837',b.x,b.y,b.aoe,b.color,.36,{signature,angle:Math.atan2(b.vy,b.vx)});
-    return result;
-  };
-
-  const auraVariants=new WeakMap();
-  const updateWeaponAction=ArtisanGame.prototype.updateWeaponAction;
-  ArtisanGame.prototype.updateWeaponAction=function(dt){
-    const w=this.world,action=w.player.weaponAction;
-    const count=w.zones.length, fxCount=w.fx.length;
-    const hadReleased=action?.fired;
-    const result=updateWeaponAction.call(this,dt);
-    if(action?.kind==='cast'&&action.aim&&this.world===w){
-      if(!hadReleased&&action.fired&&this.cooldowns?.[action.index]>0&&['guard','immortal'].includes(action.spell)){
-        auraVariants.set(this,action.spell);
-      }
-      const angle=Math.atan2(action.aim.y,action.aim.x);
-      for(let i=count;i<w.zones.length;i++)w.zones[i].angle=angle;
-      for(let i=fxCount;i<w.fx.length;i++){
-        const f=w.fx[i];
-        if(f.kind==='vfxCast'&&signatures(f)===action.spell)f.angle=angle;
-      }
-    }
-    return result;
   };
 
   const renderer=RPGRenderer.prototype,baseEffect=renderer.effect,baseHero=renderer.hero;

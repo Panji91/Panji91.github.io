@@ -17,11 +17,17 @@
       [[-19.7,-107.4,-15.4,-98.7,4.9,-99.4,-33.0,0.0,33.0,-2.3],[47.7,-75.5,34.8,-67.5,13.1,-95.5,-43.2,-6.3,43.2,0.0],[-2.8,-55.3,7.7,-50.4,9.4,-96.2,-39.5,0.0,39.5,-3.1]]
     ]
   ];
-  const images=['single-dual','two-handed'].map(name=>{
-    const image=new Image();
-    image.src='/assets/pankigame/v832/'+name+'.webp';
-    return image;
-  });
+  const sheetNames=['single-dual','two-handed'];
+  const images=[];
+  function attackImage(index){
+    if(!images[index]){
+      const image=new Image();
+      image.src='/assets/pankigame/v832/'+sheetNames[index]+'.webp';
+      images[index]=image;
+    }
+    return images[index];
+  }
+  if(!globalThis.Game2Boot)sheetNames.forEach((_, index)=>attackImage(index));
   const frames=new Map();
   const oldFrame=RPGRenderer.prototype.gothicBareFrame;
   const oldPose=ArtisanGame.prototype.weaponPose;
@@ -31,7 +37,7 @@
     if(row<0) return null;
     const key='strike832-'+job+'-'+sheet+'-'+column+'-'+profile;
     if(frames.has(key)) return frames.get(key);
-    const image=images[sheet];
+    const image=attackImage(sheet);
     if(!image.complete||!image.naturalWidth) return null;
     const canvas=document.createElement('canvas');
     canvas.width=128;

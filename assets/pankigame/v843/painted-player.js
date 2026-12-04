@@ -17,17 +17,24 @@
     carryNe:'carry-ne',carrySe:'carry-se',attackNe:'attack-ne',attackSe:'attack-se',
     offNe:'off-attack-ne',offSe:'off-attack-se'
   };
-  const images=Object.fromEntries(Object.entries({
+  const atlasPaths={
     side:legacyRoot+'hero-painted',north:legacyRoot+'hero-north',south:legacyRoot+'hero-south',
     ne:artRoot+'hero-ne',se:artRoot+'hero-se',
     attackNorth:artRoot+'attack-north',attackSouth:artRoot+'attack-south',
     ...Object.fromEntries(Object.keys(actionAtlases).map(key=>[key,actionRoot+key])),
     ...Object.fromEntries(Object.entries(atlasFiles).map(([atlas,file])=>[atlas,artRoot+file]))
-  }).map(([view,path])=>{
-    const atlas=new Image();
-    atlas.src=path+'.webp';
-    return [view,atlas];
-  }));
+  };
+  const images=new Map();
+  function poseImage(view){
+    if(!Object.hasOwn(atlasPaths,view))return null;
+    if(!images.has(view)){
+      const image=new Image();
+      image.src=atlasPaths[view]+'.webp';
+      images.set(view,image);
+    }
+    return images.get(view);
+  }
+  if(!globalThis.Game2Boot)Object.keys(atlasPaths).forEach(poseImage);
   const jobs=['warrior','mage','archer','rogue'];
   const sourceFrame=RPGRenderer.prototype.gothicBareFrame;
   const frames=new Map();
@@ -90,11 +97,17 @@
     rogue:{shoulder:14,waist:9,hem:12,crown:11,skull:12}
   };
   const fittedCostumes=new WeakMap();
-  const gearImages=['rear-armor','rear-helm'].map(name=>{
-    const image=new Image();
-    image.src=artRoot+name+'.webp';
-    return image;
-  });
+  const gearNames=['rear-armor','rear-helm'];
+  let gearImages;
+  function rearGearImages(){
+    gearImages??=gearNames.map(name=>{
+      const image=new Image();
+      image.src=artRoot+name+'.webp';
+      return image;
+    });
+    return gearImages;
+  }
+  if(!globalThis.Game2Boot)rearGearImages();
 
   function direction(vector){
     const radians=Math.atan2(vector.y||0,vector.x||0);
@@ -108,12 +121,14 @@
     const react=view.startsWith('react-');
     const attack=view.startsWith('attack')||offhand||heavy;
     const row=(heavy?['warrior']:carry?carryJobs:offhand?offhandJobs:jobs).indexOf(job);
-    if(row<0||!images[view]?.naturalWidth)return null;
+    if(row<0)return null;
+    const image=poseImage(view);
+    if(!image?.naturalWidth)return null;
     const key=(heavy||react?'fieldPaint836-':'fieldPaint835-')+job+'-'+view+'-'+col+'-'+profile;
     if(frames.has(key))return frames.get(key);
     const canvas=document.createElement('canvas');
     canvas.width=128;canvas.height=144;
-    canvas.getContext('2d').drawImage(images[view],col*128,row*144,128,144,0,0,128,144);
+    canvas.getContext('2d').drawImage(image,col*128,row*144,128,144,0,0,128,144);
     const [mx,my,ox,oy,hx,hy,lx,ly,rx,ry]=guides[view][row][col];
     const facing=poseAtlases[view]||view;
     const rear=facing==='north'||facing==='ne'||facing==='attackNorth';
@@ -291,7 +306,7 @@
   function costumeFor(renderer,g,bare,a){
     const gear=g.s.gear, job=g.s.classId;
     const rear=!!bare.rear;
-    const [armorImage,helmImage]=gearImages;
+    const [armorImage,helmImage]=rearGearImages();
     const {armor,helmet,necklace,...worn}=gear;
     const baked=rear?{...worn,armor:null,helmet:null,necklace:null}:gear;
     if(!rear){

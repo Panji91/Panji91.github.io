@@ -103,7 +103,6 @@
 
   renderer.draw = function(g, dt) {
     if (g.panel === 'title' || !g.world?.player || !this.width || !this.height) {
-      this.scene800?.hide();
       return;
     }
     const world = g.world, player = world.player, camera = this.camera;
@@ -159,8 +158,6 @@
     effects.drawInFront(c, g, view);
     environment(c, g, view);
 
-    if (this.scene800) this.scene800.hide();
-    this.canvas.style.opacity = '1';
     const out = this.ctx;
     out.save();
     out.setTransform(1,0,0,1,0,0);
@@ -177,13 +174,9 @@
     }
   };
 
-  const settings = ArtisanGame.prototype.openVisualSettings;
-  ArtisanGame.prototype.openVisualSettings = function(...args) {
-    const result = settings.apply(this, args);
-    document.querySelectorAll('#dialogBody .v830-quality').forEach(section => section.remove());
-    return result;
+  renderer.hero = function(c, actor, g) {
+    sprites.hero(c,g,actor,{zoom:1,point:(x,y)=>[x,y]});
   };
   document.querySelector('.title-save').textContent = '도트 그래픽 · 전방향 이동과 보스 전투';
-  document.getElementById('titleArtwork').src = new URL('title.webp',document.currentScript.src).href;
   document.title = '잿빛의 서약 · 도트 그래픽';
 })();

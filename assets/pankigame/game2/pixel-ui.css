@@ -13,6 +13,10 @@ html.panki-pixel {
   color-scheme: dark;
 }
 
+html.game2-loading #app {
+  visibility: hidden;
+}
+
 .panki-pixel #app {
   color: var(--pixel-text);
   background-color: #242428;
@@ -218,6 +222,19 @@ html.panki-pixel {
   background: #2d2a28;
   border-bottom: 2px solid #564b3d;
   box-shadow: inset 0 1px #aa94685c;
+}
+
+.panki-pixel #dialog > header {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+}
+
+.panki-pixel :is(#closeDialog, #inspectClose) {
+  flex: 0 0 auto;
+  min-width: 44px;
+  min-height: 44px;
+  touch-action: manipulation;
 }
 
 .panki-pixel #dialog h1,
