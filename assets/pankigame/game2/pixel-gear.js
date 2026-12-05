@@ -404,7 +404,8 @@
     if (items.gloves) {
       c.fillStyle = paletteFor(items.gloves).color;
       c.fillRect(x-4,y-3,8,7);
-      c.fillRect(center+(x<center?11:-15),y-4,6,8);
+      const off = guide.off || {x:center+(x<center?14:-12),y};
+      c.fillRect(off.x-3,off.y-4,6,8);
     }
     if (items.boots) {
       c.fillStyle = paletteFor(items.boots).color;
@@ -462,6 +463,6 @@
     return result;
   }
 
-  globalThis.PankiPixelGear = {compose, held:drawEquipment};
+  globalThis.PankiPixelGear = {compose, held:drawEquipment, dress:drawWorn};
   RPGRenderer.prototype.weaponThumbnail = thumbnail;
 })();

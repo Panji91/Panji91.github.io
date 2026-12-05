@@ -175,7 +175,7 @@
   };
 
   renderer.hero = function(c, actor, g) {
-    sprites.hero(c,g,actor,{zoom:1,point:(x,y)=>[x,y]});
+    sprites.hero(c,g,{...actor,weaponAction:null,moving:false},{zoom:1,point:(x,y)=>[x,y]});
   };
   document.querySelector('.title-save').textContent = '도트 그래픽 · 전방향 이동과 보스 전투';
   document.title = '잿빛의 서약 · 도트 그래픽';

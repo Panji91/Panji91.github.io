@@ -202,11 +202,10 @@
     const fade = summoned ? .62 : 1;
     const flip = direction.flip;
     blockShadow(c, x, y, 33, pixel);
-    const authored = !summoned && globalThis.PankiPixelAttacks?.frame(g,actor);
+    const authored = !summoned && actor === g.world.player && globalThis.PankiPixelAttacks?.frame(g,actor,{ready});
     if (authored) {
-      const facingLeft = aimX < -.1 || Math.abs(aimX)<.1 && direction.flip;
       paint(c,authored.canvas,x,y,authored.width*pixel,authored.height*pixel,
-        authored.left*pixel,authored.foot*pixel,{flip:facingLeft !== authored.reverse,lean:-stagger,fade});
+        authored.left*pixel,authored.foot*pixel,{flip:authored.flip,lean:-stagger,fade});
       return;
     }
 
