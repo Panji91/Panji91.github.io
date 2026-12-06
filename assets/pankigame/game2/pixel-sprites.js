@@ -202,6 +202,13 @@
     const fade = summoned ? .62 : 1;
     const flip = direction.flip;
     blockShadow(c, x, y, 33, pixel);
+    if (!summoned && globalThis.PankiWardrobe) {
+      const appearance = PankiWardrobe.frame(g,actor,{moving:movement.moving,length:movement.length,ready,
+        direction:action?sector(aimX,aimY):movement.way});
+      if (appearance) paint(c,appearance.canvas,x,y,appearance.width*pixel,appearance.height*pixel,
+        appearance.left*pixel,appearance.foot*pixel,{flip:appearance.flip,lean:-stagger,fade});
+      return;
+    }
     const authored = !summoned && actor === g.world.player && globalThis.PankiPixelAttacks?.frame(g,actor,{ready});
     if (authored) {
       paint(c,authored.canvas,x,y,authored.width*pixel,authored.height*pixel,

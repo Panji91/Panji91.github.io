@@ -26,6 +26,7 @@
   }
 
   function warm(game) {
+    if (globalThis.PankiWardrobe) return;
     const gear = game.s?.gear;
     if (!gear) return;
     const type = gear.mainHand?.subtype || gear.offHand?.subtype;
@@ -65,6 +66,7 @@
   }
 
   function frame(game, actor, {ready = false} = {}) {
+    if (globalThis.PankiWardrobe) return actor.weaponAction || ready ? PankiWardrobe.frame(game,actor,{ready}) : null;
     const action = actor.weaponAction;
     if (action && (!['basic', 'cast', 'skill'].includes(action.kind) || !(action.duration > 0))) return null;
     if (!action && !ready) return null;

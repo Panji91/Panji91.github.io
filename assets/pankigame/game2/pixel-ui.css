@@ -375,3 +375,8 @@ html.game2-loading #app {
     transition: none;
   }
 }
+
+.panki-pixel .wardrobe-item-art { image-rendering: pixelated; object-fit: contain; }
+.panki-pixel .bag-slot > span:has(.wardrobe-item-art) { background: none !important; filter: none !important; }
+.panki-pixel .wardrobe-slot .v833-item { display: none !important; }
+.panki-pixel .gear-slot > .wardrobe-item-art { width: 36px; height: 36px; margin: 2px auto; display: block; }
